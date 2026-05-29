@@ -1,0 +1,120 @@
+# =============================================================================
+# Per-project .gitignore (template)
+#
+# This file is seeded into each new project from `_template/`. When you
+# bootstrap a project from this template, this .gitignore travels with it
+# and applies to the project's own .git repo (not the framework's).
+#
+# Tune to your engine and pipeline as needed.
+# =============================================================================
+
+# === IDE and Editor ===
+.vs/
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# === Claude Code Local ===
+.claude/settings.local.json
+CLAUDE.local.md
+
+# === Build Output ===
+build/
+builds/
+bin/
+obj/
+out/
+dist/
+*.exe
+*.dll
+*.so
+*.dylib
+*.app
+
+# === Engine: Unity ===
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+crashlytics-buildid.txt
+sysinfo.txt
+
+# === Engine: Web ===
+node_modules/
+.npm/
+.next/
+.nuxt/
+.vite/
+.parcel-cache/
+
+# === Compiled Shaders ===
+*.spv
+*.cso
+*.dxbc
+
+# === Temporary and Cache ===
+*.tmp
+*.temp
+*.cache
+*.log
+__pycache__/
+*.pyc
+
+# === Archives ===
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# === Secrets and Environment ===
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+credentials.json
+secrets.json
+
+# === Large Binary Assets (configure Git LFS instead of ignoring) ===
+# Uncomment and configure with Git LFS for your project's binary asset types:
+# *.png
+# *.jpg
+# *.wav
+# *.mp3
+# *.ogg
+# *.fbx
+# *.blend
+# *.psd
+
+# === OS Generated ===
+ehthumbs.db
+ehthumbs_vista.db
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk

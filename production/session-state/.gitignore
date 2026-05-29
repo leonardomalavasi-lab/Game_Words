@@ -1,0 +1,4 @@
+# Ephemeral session-state: contents are gitignored per-project,
+# but this folder must exist on disk for hooks to write into.
+*
+!.gitignore

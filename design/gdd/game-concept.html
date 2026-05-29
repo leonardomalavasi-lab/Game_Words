@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Concept — Game_Words</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --ink: #0f172a;
+    --ink-soft: #334155;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+    --accent: #2563eb;
+    --accent-soft: #dbeafe;
+    --good: #16a34a;
+    --good-soft: #dcfce7;
+    --bad: #dc2626;
+    --bad-soft: #fee2e2;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --code-bg: #f1f5f9;
+    --shadow: 0 1px 2px rgba(15,23,42,0.04), 0 4px 12px rgba(15,23,42,0.04);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .page {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 64px 32px 96px 32px;
+  }
+
+  header.doc-header {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 32px;
+    margin-bottom: 48px;
+  }
+
+  .eyebrow {
+    text-transform: uppercase;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-size: 38px;
+    line-height: 1.15;
+    margin: 0 0 12px 0;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+
+  .subtitle {
+    color: var(--ink-soft);
+    font-size: 18px;
+    margin: 0;
+    max-width: 640px;
+  }
+
+  h2 {
+    font-size: 26px;
+    margin: 64px 0 16px 0;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+    letter-spacing: -0.01em;
+    font-weight: 700;
+  }
+
+  h2:first-of-type { border-top: 0; padding-top: 0; margin-top: 32px; }
+
+  h3 {
+    font-size: 18px;
+    margin: 32px 0 12px 0;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  h4 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin: 20px 0 8px 0;
+    font-weight: 600;
+  }
+
+  p { margin: 0 0 14px 0; color: var(--ink-soft); }
+
+  ul, ol { margin: 0 0 16px 0; padding-left: 22px; color: var(--ink-soft); }
+  li { margin-bottom: 6px; }
+
+  strong { color: var(--ink); font-weight: 600; }
+  em { color: var(--ink-soft); }
+
+  code {
+    font-family: "SF Mono", Menlo, Monaco, Consolas, monospace;
+    background: var(--code-bg);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 0.88em;
+    color: var(--ink);
+  }
+
+  .callout {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    padding: 16px 20px;
+    border-radius: 6px;
+    margin: 18px 0;
+    box-shadow: var(--shadow);
+  }
+  .callout.good { border-left-color: var(--good); }
+  .callout.bad { border-left-color: var(--bad); }
+  .callout.warn { border-left-color: var(--warn); }
+
+  .callout p:last-child { margin-bottom: 0; }
+  .callout .label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .callout.good .label { color: var(--good); }
+  .callout.bad .label { color: var(--bad); }
+  .callout.warn .label { color: var(--warn); }
+
+  .figure {
+    margin: 28px 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .figure-caption {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 12px;
+    text-align: center;
+    font-style: italic;
+  }
+
+  .figure svg {
+    display: block;
+    margin: 0 auto;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 18px 0;
+  }
+  @media (max-width: 720px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    h1 { font-size: 30px; }
+    .page { padding: 40px 20px 64px 20px; }
+  }
+
+  .pillar-card {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 20px 22px;
+    background: var(--surface);
+    margin: 18px 0;
+    box-shadow: var(--shadow);
+  }
+  .pillar-card h3 { margin-top: 0; }
+  .pillar-card .pillar-num {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    width: 26px;
+    height: 26px;
+    line-height: 26px;
+    border-radius: 50%;
+    text-align: center;
+    font-weight: 700;
+    font-size: 13px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    font-size: 14px;
+  }
+  th, td {
+    border: 1px solid var(--line);
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--code-bg);
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+
+  .toc {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 48px;
+  }
+  .toc h4 { margin-top: 0; }
+  .toc ol {
+    margin: 0;
+    padding-left: 22px;
+  }
+  .toc a {
+    color: var(--ink-soft);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--line-strong);
+  }
+  .toc a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .meta-row {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .meta-row span strong { color: var(--ink); }
+
+  /* Sample clue cards */
+  .clue-card {
+    padding: 14px 16px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .clue-card.good { background: var(--good-soft); border-color: #86efac; }
+  .clue-card.bad { background: var(--bad-soft); border-color: #fca5a5; }
+  .clue-card .clue-text {
+    font-style: italic;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+  .clue-card .clue-verdict {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .clue-card.good .clue-verdict { color: var(--good); }
+  .clue-card.bad .clue-verdict { color: var(--bad); }
+  .clue-card .clue-rationale {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-top: 6px;
+  }
+
+  footer.doc-footer {
+    margin-top: 80px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+  }
+
+  /* Roadmap items */
+  .roadmap-item {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px 20px;
+    background: var(--surface);
+    margin: 14px 0;
+  }
+  .roadmap-item h3 { margin-top: 0; }
+  .roadmap-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--warn-soft);
+    color: var(--warn);
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+
+  /* UX cards */
+  .ux-card {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 18px 20px;
+    background: var(--surface);
+    margin: 14px 0;
+    box-shadow: var(--shadow);
+  }
+  .ux-card h3 { margin-top: 0; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="doc-header">
+    <div class="eyebrow">Game Design Document — Conceito + UX Flow</div>
+    <h1>Game_Words</h1>
+    <p class="subtitle">Um jogo de forca em português onde dedução semântica encontra produção tática de letras via merge. Tempo livre, tentativas escassas, commit deliberado.</p>
+    <div class="meta-row">
+      <span><strong>Gênero:</strong> Dedução paciente</span>
+      <span><strong>Plataforma:</strong> Mobile (portrait)</span>
+      <span><strong>Idioma:</strong> Português (Brasil)</span>
+      <span><strong>Temas:</strong> 9 categorias sorteadas</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <h4>Sumário</h4>
+    <ol>
+      <li><a href="#visao">Visão &amp; Core Fantasy</a></li>
+      <li><a href="#mecanica">Mecânica Core</a></li>
+      <li><a href="#progressao">Estrutura de Progressão</a></li>
+      <li><a href="#idioma">Idioma &amp; Tema</a></li>
+      <li><a href="#pillars">Pillars</a></li>
+      <li><a href="#anti">Anti-pillars</a></li>
+      <li><a href="#ux">Fluxo de Interação (UX)</a></li>
+      <li><a href="#onboarding">Onboarding</a></li>
+      <li><a href="#telas">Telas de Fim de Rodada</a></li>
+      <li><a href="#mvp">MVP</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
+    </ol>
+  </nav>
+
+  <!-- ============== VISÃO ============== -->
+  <section id="visao">
+    <h2>1. Visão &amp; Core Fantasy</h2>
+    <p>
+      Um jogo de forca em português onde o jogador recebe uma dica descritiva
+      sobre um termo (animal, cidade, filme, ator, etc.) e tenta revelar o
+      nome combinando raciocínio semântico com a produção tática de letras
+      via merge. O orçamento de tentativas é escasso e diminui em breakpoints
+      de nível; merges são livres. A tensão mora no momento de comprometer
+      uma letra contra a palavra.
+    </p>
+    <p>
+      <strong>Gênero:</strong> Jogo de dedução paciente. Não é jogo de reflexo
+      nem de risk-management — é raciocínio lógico com tempo livre para pensar.
+    </p>
+    <p>
+      <strong>Estilo / Game Feel:</strong> Zen e minimalista. Paciência é
+      virtude, ritmo é tranquilo. Sem música, sem efeitos sonoros — apenas
+      VFX. Direção estética e detalhes de animação ficam abertos para os
+      sub-agentes de arte e UI sob essa diretriz.
+    </p>
+
+    <div class="callout">
+      <div class="label">Core Fantasy</div>
+      <p><em>"Sei qual é o termo. Mas para tentar uma letra, preciso construí-la — e tentativas são caras."</em></p>
+    </div>
+  </section>
+
+  <!-- ============== MECÂNICA CORE ============== -->
+  <section id="mecanica">
+    <h2>2. Mecânica Core</h2>
+    <ul>
+      <li>O jogador vê a <strong>categoria</strong> do nível (sorteada entre 9) e uma dica textual descrevendo um termo dessa categoria.</li>
+      <li>O nome do termo é exibido como lacunas (uma por letra), com o comprimento visível desde o início. Em termos multi-palavra (ex: "HARRY POTTER", "TOM HANKS"), os espaços já aparecem pré-revelados como pausas visuais — não são letras jogáveis.</li>
+      <li>Um board exibe letras randomizadas que o jogador pode combinar por drag-and-drop.</li>
+      <li><strong>Grid do board:</strong> 5x5 em níveis iniciais, escalando até 8x8 em níveis avançados conforme as palavras ficam mais longas.</li>
+      <li><strong>Regras de merge — duas regras simultâneas</strong>, ambas com wrap circular (Z↔A):
+        <ul>
+          <li><strong>Letras iguais</strong> → resultado = próxima letra no alfabeto. Ex: <code>A+A=B</code>, <code>B+B=C</code>, <code>Z+Z=A</code> (wrap).</li>
+          <li><strong>Letras adjacentes no alfabeto</strong> → a direção do drag determina o resultado:
+            <ul>
+              <li><strong>Forward chain</strong> (target = próximo da source): resultado = próximo do target. Ex: <code>A+B=C</code>, <code>B+C=D</code>, <code>Y+Z=A</code> (wrap).</li>
+              <li><strong>Backward chain</strong> (target = anterior da source): resultado = anterior do target. Ex: <code>B+A=Z</code> (wrap), <code>A+Z=Y</code> (wrap), <code>C+B=A</code>.</li>
+            </ul>
+          </li>
+          <li><strong>Qualquer outra combinação</strong> (nem iguais nem adjacentes) → cancela, sem penalidade.</li>
+        </ul>
+      </li>
+      <li>O board se repõe por cascata quando letras são consumidas (estilo match-puzzle), com novas letras descendo do topo.</li>
+      <li>Para tentar uma letra contra a palavra, o jogador comete a letra produzida — detalhe completo do fluxo de commit em <a href="#ux">Fluxo de Interação</a>.</li>
+      <li><strong>Merges são livres</strong> — sem custo, sem timer.</li>
+      <li>Letras erradas comprometidas contra a palavra custam tentativas.</li>
+      <li>Nenhuma letra é pré-revelada (espaços de termos multi-palavra são estrutura, não revelação).</li>
+      <li>O jogo termina em vitória (palavra completa) ou derrota (tentativas esgotadas), seguido por novo nível.</li>
+    </ul>
+
+    <!-- FIGURE 1: Mock UI (mobile portrait, with drop zone) -->
+    <div class="figure">
+      <svg viewBox="0 0 380 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mock-up da interface do jogo (mobile portrait)">
+        <!-- Phone frame -->
+        <rect x="6" y="6" width="368" height="708" rx="32" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+        <rect x="16" y="16" width="348" height="688" rx="24" fill="#fafafa" stroke="#e2e8f0" stroke-width="1"/>
+
+        <!-- Notch -->
+        <rect x="150" y="16" width="80" height="20" rx="10" fill="#0f172a"/>
+
+        <!-- Top bar -->
+        <g transform="translate(28, 52)">
+          <text x="0" y="14" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Nível 3</text>
+          <text x="55" y="14" font-family="-apple-system, sans-serif" font-size="11" fill="#64748b">Categoria: Filmes</text>
+          <!-- Attempts counter -->
+          <text x="200" y="14" font-family="-apple-system, sans-serif" font-size="10" fill="#64748b">Tentativas</text>
+          <circle cx="262" cy="11" r="5" fill="#dc2626"/>
+          <circle cx="276" cy="11" r="5" fill="#dc2626"/>
+          <circle cx="290" cy="11" r="5" fill="#dc2626"/>
+          <circle cx="304" cy="11" r="5" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>
+          <circle cx="318" cy="11" r="5" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>
+        </g>
+
+        <!-- Clue area -->
+        <g transform="translate(28, 80)">
+          <rect x="0" y="0" width="324" height="56" rx="8" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+          <text x="12" y="18" font-family="-apple-system, sans-serif" font-size="9" font-weight="700" fill="#2563eb" letter-spacing="1">DICA</text>
+          <text x="12" y="35" font-family="-apple-system, sans-serif" font-size="11" fill="#0f172a" font-style="italic">"Bruxo órfão de cicatriz na testa, estuda</text>
+          <text x="12" y="49" font-family="-apple-system, sans-serif" font-size="11" fill="#0f172a" font-style="italic">magia em uma escola britânica."</text>
+        </g>
+
+        <!-- DROP ZONE (commit area) — distinct from lacunas -->
+        <g transform="translate(28, 150)">
+          <rect x="0" y="0" width="324" height="44" rx="10" fill="#fffbeb" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <text x="162" y="20" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" font-weight="700" fill="#b45309" letter-spacing="1">ZONA DE DROP (COMMIT)</text>
+          <text x="162" y="34" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#92400e" font-style="italic">arraste uma letra aqui e mantenha para confirmar</text>
+        </g>
+
+        <!-- Lacunas: "HARRY POTTER" (multi-palavra; espaço pré-revelado entre as duas) — display passivo -->
+        <g transform="translate(28, 210)">
+          <!-- H -->
+          <rect x="0" y="0" width="24" height="32" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+          <text x="12" y="23" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="15" font-weight="700" fill="#0f172a">H</text>
+          <!-- _ -->
+          <rect x="26" y="0" width="24" height="32" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+          <line x1="30" y1="27" x2="46" y2="27" stroke="#94a3b8" stroke-width="2"/>
+          <!-- _ -->
+          <rect x="52" y="0" width="24" height="32" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+          <line x1="56" y1="27" x2="72" y2="27" stroke="#94a3b8" stroke-width="2"/>
+          <!-- _ -->
+          <rect x="78" y="0" width="24" height="32" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+          <line x1="82" y1="27" x2="98" y2="27" stroke="#94a3b8" stroke-width="2"/>
+          <!-- Y -->
+          <rect x="104" y="0" width="24" height="32" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+          <text x="116" y="23" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="15" font-weight="700" fill="#0f172a">Y</text>
+
+          <!-- gap (pre-revealed space, not a slot) -->
+          <text x="142" y="22" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#94a3b8">·</text>
+
+          <!-- P -->
+          <rect x="156" y="0" width="24" height="32" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+          <text x="168" y="23" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="15" font-weight="700" fill="#0f172a">P</text>
+          <!-- _ -->
+          <rect x="182" y="0" width="24" height="32" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+          <line x1="186" y1="27" x2="202" y2="27" stroke="#94a3b8" stroke-width="2"/>
+          <!-- _ -->
+          <rect x="208" y="0" width="24" height="32" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+          <line x1="212" y1="27" x2="228" y2="27" stroke="#94a3b8" stroke-width="2"/>
+          <!-- _ -->
+          <rect x="234" y="0" width="24" height="32" rx="3" fill="#ffffff" stroke="#cbd5e1"/>
+          <line x1="238" y1="27" x2="254" y2="27" stroke="#94a3b8" stroke-width="2"/>
+          <!-- E -->
+          <rect x="260" y="0" width="24" height="32" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+          <text x="272" y="23" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="15" font-weight="700" fill="#0f172a">E</text>
+          <!-- R -->
+          <rect x="286" y="0" width="24" height="32" rx="3" fill="#f1f5f9" stroke="#cbd5e1"/>
+          <text x="298" y="23" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="15" font-weight="700" fill="#0f172a">R</text>
+        </g>
+        <text x="190" y="262" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" fill="#94a3b8" font-style="italic">Lacunas — display passivo (não recebem drag); o "·" marca espaço pré-revelado entre palavras</text>
+
+        <!-- Merge board 5x5 — letras coloridas com paleta cíclica v2 -->
+        <g transform="translate(60, 290)">
+          <text x="130" y="-6" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="9" font-weight="700" fill="#64748b" letter-spacing="1">MERGE BOARD (5x5)</text>
+          <g font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#2E2418" text-anchor="middle">
+            <!-- row 1 -->
+            <rect x="0" y="0" width="48" height="48" rx="6" fill="#EAD9A8" stroke="#cbd5e1"/><text x="24" y="32">A</text>
+            <rect x="52" y="0" width="48" height="48" rx="6" fill="#E2B98D" stroke="#cbd5e1"/><text x="76" y="32">C</text>
+            <rect x="104" y="0" width="48" height="48" rx="6" fill="#EAD9A8" stroke="#cbd5e1"/><text x="128" y="32">A</text>
+            <rect x="156" y="0" width="48" height="48" rx="6" fill="#E6CA9A" stroke="#cbd5e1"/><text x="180" y="32">B</text>
+            <rect x="208" y="0" width="48" height="48" rx="6" fill="#DCA787" stroke="#cbd5e1"/><text x="232" y="32">D</text>
+            <!-- row 2 -->
+            <rect x="0" y="52" width="48" height="48" rx="6" fill="#C68588" stroke="#cbd5e1"/><text x="24" y="84">F</text>
+            <rect x="52" y="52" width="48" height="48" rx="6" fill="#E6CA9A" stroke="#fbbf24" stroke-width="2"/><text x="76" y="84">B</text>
+            <rect x="104" y="52" width="48" height="48" rx="6" fill="#EAD9A8" stroke="#cbd5e1"/><text x="128" y="84">A</text>
+            <rect x="156" y="52" width="48" height="48" rx="6" fill="#D29586" stroke="#cbd5e1"/><text x="180" y="84">E</text>
+            <rect x="208" y="52" width="48" height="48" rx="6" fill="#EAD9A8" stroke="#cbd5e1"/><text x="232" y="84">A</text>
+            <!-- row 3 -->
+            <rect x="0" y="104" width="48" height="48" rx="6" fill="#E2B98D" stroke="#cbd5e1"/><text x="24" y="136">C</text>
+            <rect x="52" y="104" width="48" height="48" rx="6" fill="#EAD9A8" stroke="#cbd5e1"/><text x="76" y="136">A</text>
+            <rect x="104" y="104" width="48" height="48" rx="6" fill="#BC7A92" stroke="#cbd5e1"/><text x="128" y="136">G</text>
+            <rect x="156" y="104" width="48" height="48" rx="6" fill="#E6CA9A" stroke="#cbd5e1"/><text x="180" y="136">B</text>
+            <rect x="208" y="104" width="48" height="48" rx="6" fill="#EAD9A8" stroke="#cbd5e1"/><text x="232" y="136">A</text>
+            <!-- row 4 -->
+            <rect x="0" y="156" width="48" height="48" rx="6" fill="#EAD9A8" stroke="#cbd5e1"/><text x="24" y="188">A</text>
+            <rect x="52" y="156" width="48" height="48" rx="6" fill="#DCA787" stroke="#cbd5e1"/><text x="76" y="188">D</text>
+            <rect x="104" y="156" width="48" height="48" rx="6" fill="#EAD9A8" stroke="#cbd5e1"/><text x="128" y="188">A</text>
+            <rect x="156" y="156" width="48" height="48" rx="6" fill="#E2B98D" stroke="#cbd5e1"/><text x="180" y="188">C</text>
+            <rect x="208" y="156" width="48" height="48" rx="6" fill="#D29586" stroke="#cbd5e1"/><text x="232" y="188">E</text>
+            <!-- row 5 -->
+            <rect x="0" y="208" width="48" height="48" rx="6" fill="#E6CA9A" stroke="#cbd5e1"/><text x="24" y="240">B</text>
+            <rect x="52" y="208" width="48" height="48" rx="6" fill="#EAD9A8" stroke="#cbd5e1"/><text x="76" y="240">A</text>
+            <rect x="104" y="208" width="48" height="48" rx="6" fill="#C68588" stroke="#cbd5e1"/><text x="128" y="240">F</text>
+            <rect x="156" y="208" width="48" height="48" rx="6" fill="#EAD9A8" stroke="#cbd5e1"/><text x="180" y="240">A</text>
+            <rect x="208" y="208" width="48" height="48" rx="6" fill="#EAD9A8" stroke="#cbd5e1"/><text x="232" y="240">A</text>
+          </g>
+        </g>
+
+        <!-- Letter status display (compact) -->
+        <g transform="translate(28, 580)">
+          <text x="0" y="0" font-family="-apple-system, sans-serif" font-size="9" font-weight="700" fill="#64748b" letter-spacing="1">LETRAS TENTADAS</text>
+          <rect x="0" y="6" width="324" height="48" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>
+          <g font-family="-apple-system, sans-serif" font-size="11" font-weight="700" text-anchor="middle">
+            <!-- Row 1: A-M -->
+            <g transform="translate(14, 24)">
+              <text x="0" y="0" fill="#cbd5e1">A</text>
+              <text x="22" y="0" fill="#cbd5e1">B</text>
+              <text x="44" y="0" fill="#cbd5e1">C</text>
+              <text x="66" y="0" fill="#cbd5e1">D</text>
+              <text x="88" y="0" fill="#16a34a">E</text>
+              <text x="110" y="0" fill="#cbd5e1">F</text>
+              <text x="132" y="0" fill="#16a34a">G</text>
+              <text x="154" y="0" fill="#cbd5e1">H</text>
+              <text x="176" y="0" fill="#cbd5e1">I</text>
+              <text x="198" y="0" fill="#dc2626" text-decoration="line-through">J</text>
+              <text x="220" y="0" fill="#cbd5e1">K</text>
+              <text x="242" y="0" fill="#cbd5e1">L</text>
+              <text x="264" y="0" fill="#cbd5e1">M</text>
+            </g>
+            <!-- Row 2: N-Z -->
+            <g transform="translate(14, 42)">
+              <text x="0" y="0" fill="#cbd5e1">N</text>
+              <text x="22" y="0" fill="#dc2626" text-decoration="line-through">O</text>
+              <text x="44" y="0" fill="#cbd5e1">P</text>
+              <text x="66" y="0" fill="#cbd5e1">Q</text>
+              <text x="88" y="0" fill="#cbd5e1">R</text>
+              <text x="110" y="0" fill="#cbd5e1">S</text>
+              <text x="132" y="0" fill="#16a34a">T</text>
+              <text x="154" y="0" fill="#cbd5e1">U</text>
+              <text x="176" y="0" fill="#cbd5e1">V</text>
+              <text x="198" y="0" fill="#cbd5e1">W</text>
+              <text x="220" y="0" fill="#cbd5e1">X</text>
+              <text x="242" y="0" fill="#cbd5e1">Y</text>
+              <text x="264" y="0" fill="#cbd5e1">Z</text>
+            </g>
+          </g>
+        </g>
+
+        <!-- Legend -->
+        <g transform="translate(28, 650)" font-family="-apple-system, sans-serif" font-size="9" fill="#64748b">
+          <circle cx="6" cy="0" r="4" fill="#16a34a"/>
+          <text x="14" y="3">Acertou</text>
+          <circle cx="80" cy="0" r="4" fill="#dc2626"/>
+          <text x="90" y="3">Errou</text>
+          <circle cx="150" cy="0" r="4" fill="#cbd5e1"/>
+          <text x="160" y="3">Não tentada</text>
+        </g>
+
+        <!-- Annotation arrows -->
+        <text x="356" y="160" font-family="-apple-system, sans-serif" font-size="9" fill="#b45309" font-weight="600" text-anchor="end">↑ commit area</text>
+        <text x="356" y="225" font-family="-apple-system, sans-serif" font-size="9" fill="#94a3b8" font-weight="600" text-anchor="end">↑ lacunas</text>
+      </svg>
+      <div class="figure-caption">Figura 1 — Mock-up mobile portrait, categoria "Filmes", termo multi-palavra ("HARRY POTTER"): dica, <strong>zona de drop (commit) distinta das lacunas</strong>, espaço pré-revelado entre palavras, merge board 5x5 com paleta cíclica, letter status display e contador de tentativas.</div>
+    </div>
+
+    <h3>Regras de merge — duas regras simultâneas</h3>
+    <p>
+      O sistema de merge opera com <strong>duas regras concorrentes</strong>,
+      ambas com wrap circular Z↔A. Letras iguais avançam uma posição no
+      alfabeto; letras adjacentes no alfabeto produzem um vizinho determinado
+      pela direção do drag. Combinações fora dessas duas regras cancelam sem
+      penalidade.
+    </p>
+
+    <!-- FIGURE 2: As duas regras de merge (iguais + adjacentes, com wrap) -->
+    <div class="figure">
+      <svg viewBox="0 0 720 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama das duas regras de merge com wrap circular">
+        <defs>
+          <marker id="arrM2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+          </marker>
+        </defs>
+
+        <text x="360" y="22" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Duas Regras de Merge — wrap circular Z↔A</text>
+
+        <!-- REGRA 1: Letras iguais -->
+        <g transform="translate(40, 50)">
+          <rect x="0" y="0" width="640" height="140" rx="8" fill="#F4ECE0" stroke="#cbd5e1"/>
+          <text x="14" y="22" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#0f172a" letter-spacing="1">REGRA 1 — LETRAS IGUAIS</text>
+          <text x="14" y="40" font-family="-apple-system, sans-serif" font-size="11" fill="#64748b" font-style="italic">A+A=B, B+B=C, ... Z+Z=A (wrap)</text>
+
+          <g transform="translate(40, 60)" font-family="-apple-system, sans-serif" font-weight="700" text-anchor="middle">
+            <rect x="0" y="0" width="40" height="40" rx="6" fill="#EAD9A8" stroke="#cbd5e1"/>
+            <text x="20" y="27" font-size="18" fill="#2E2418">A</text>
+            <text x="52" y="27" font-size="16" fill="#64748b">+</text>
+            <rect x="68" y="0" width="40" height="40" rx="6" fill="#EAD9A8" stroke="#cbd5e1"/>
+            <text x="88" y="27" font-size="18" fill="#2E2418">A</text>
+            <text x="120" y="27" font-size="16" fill="#64748b">=</text>
+            <rect x="136" y="0" width="40" height="40" rx="6" fill="#E6CA9A" stroke="#cbd5e1" stroke-width="2"/>
+            <text x="156" y="27" font-size="18" fill="#2E2418">B</text>
+          </g>
+
+          <text x="280" y="84" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#94a3b8">// wrap //</text>
+
+          <g transform="translate(360, 60)" font-family="-apple-system, sans-serif" font-weight="700" text-anchor="middle">
+            <rect x="0" y="0" width="40" height="40" rx="6" fill="#E7C9A7" stroke="#cbd5e1"/>
+            <text x="20" y="27" font-size="18" fill="#2E2418">Z</text>
+            <text x="52" y="27" font-size="16" fill="#64748b">+</text>
+            <rect x="68" y="0" width="40" height="40" rx="6" fill="#E7C9A7" stroke="#cbd5e1"/>
+            <text x="88" y="27" font-size="18" fill="#2E2418">Z</text>
+            <text x="120" y="27" font-size="16" fill="#64748b">=</text>
+            <rect x="136" y="0" width="40" height="40" rx="6" fill="#EAD9A8" stroke="#cbd5e1" stroke-width="2"/>
+            <text x="156" y="27" font-size="18" fill="#2E2418">A</text>
+            <text x="92" y="58" font-size="10" font-weight="600" fill="#94a3b8" font-style="italic">(Z volta a A — wrap)</text>
+          </g>
+
+          <text x="14" y="128" font-family="-apple-system, sans-serif" font-size="11" fill="#475569"><tspan font-weight="700">resultado</tspan> = próxima letra do alfabeto (com wrap Z→A)</text>
+        </g>
+
+        <!-- REGRA 2: Letras adjacentes -->
+        <g transform="translate(40, 210)">
+          <rect x="0" y="0" width="640" height="190" rx="8" fill="#F4ECE0" stroke="#cbd5e1"/>
+          <text x="14" y="22" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#0f172a" letter-spacing="1">REGRA 2 — LETRAS ADJACENTES NO ALFABETO</text>
+          <text x="14" y="40" font-family="-apple-system, sans-serif" font-size="11" fill="#64748b" font-style="italic">direção do drag determina o resultado (wrap Z↔A)</text>
+
+          <g transform="translate(20, 60)">
+            <text x="0" y="0" font-family="-apple-system, sans-serif" font-size="10" font-weight="700" fill="#16a34a" letter-spacing="1">FORWARD (drag de A sobre B; target = next(source))</text>
+            <g transform="translate(0, 8)" font-family="-apple-system, sans-serif" font-weight="700" text-anchor="middle">
+              <rect x="0" y="0" width="36" height="36" rx="6" fill="#EAD9A8" stroke="#cbd5e1"/>
+              <text x="18" y="24" font-size="16" fill="#2E2418">A</text>
+              <text x="44" y="24" font-size="14" fill="#64748b">→</text>
+              <rect x="56" y="0" width="36" height="36" rx="6" fill="#E6CA9A" stroke="#cbd5e1"/>
+              <text x="74" y="24" font-size="16" fill="#2E2418">B</text>
+              <text x="100" y="24" font-size="14" fill="#64748b">=</text>
+              <rect x="116" y="0" width="36" height="36" rx="6" fill="#E2B98D" stroke="#cbd5e1" stroke-width="2"/>
+              <text x="134" y="24" font-size="16" fill="#2E2418">C</text>
+            </g>
+            <text x="0" y="60" font-family="-apple-system, sans-serif" font-size="10" fill="#475569">resultado = next(target)</text>
+          </g>
+
+          <g transform="translate(200, 60)">
+            <text x="0" y="0" font-family="-apple-system, sans-serif" font-size="10" font-weight="700" fill="#16a34a" letter-spacing="1">FORWARD WRAP</text>
+            <g transform="translate(0, 8)" font-family="-apple-system, sans-serif" font-weight="700" text-anchor="middle">
+              <rect x="0" y="0" width="36" height="36" rx="6" fill="#E2BAA1" stroke="#cbd5e1"/>
+              <text x="18" y="24" font-size="16" fill="#2E2418">Y</text>
+              <text x="44" y="24" font-size="14" fill="#64748b">→</text>
+              <rect x="56" y="0" width="36" height="36" rx="6" fill="#E7C9A7" stroke="#cbd5e1"/>
+              <text x="74" y="24" font-size="16" fill="#2E2418">Z</text>
+              <text x="100" y="24" font-size="14" fill="#64748b">=</text>
+              <rect x="116" y="0" width="36" height="36" rx="6" fill="#EAD9A8" stroke="#cbd5e1" stroke-width="2"/>
+              <text x="134" y="24" font-size="16" fill="#2E2418">A</text>
+            </g>
+            <text x="0" y="60" font-family="-apple-system, sans-serif" font-size="10" fill="#475569">next(Z) = A</text>
+          </g>
+
+          <g transform="translate(20, 130)">
+            <text x="0" y="0" font-family="-apple-system, sans-serif" font-size="10" font-weight="700" fill="#dc2626" letter-spacing="1">BACKWARD (drag de B sobre A; target = prev(source))</text>
+            <g transform="translate(0, 8)" font-family="-apple-system, sans-serif" font-weight="700" text-anchor="middle">
+              <rect x="0" y="0" width="36" height="36" rx="6" fill="#E6CA9A" stroke="#cbd5e1"/>
+              <text x="18" y="24" font-size="16" fill="#2E2418">B</text>
+              <text x="44" y="24" font-size="14" fill="#64748b">→</text>
+              <rect x="56" y="0" width="36" height="36" rx="6" fill="#EAD9A8" stroke="#cbd5e1"/>
+              <text x="74" y="24" font-size="16" fill="#2E2418">A</text>
+              <text x="100" y="24" font-size="14" fill="#64748b">=</text>
+              <rect x="116" y="0" width="36" height="36" rx="6" fill="#E7C9A7" stroke="#cbd5e1" stroke-width="2"/>
+              <text x="134" y="24" font-size="16" fill="#2E2418">Z</text>
+            </g>
+            <text x="0" y="56" font-family="-apple-system, sans-serif" font-size="10" fill="#475569">resultado = prev(target); prev(A) = Z (wrap)</text>
+          </g>
+
+          <g transform="translate(380, 130)">
+            <text x="0" y="0" font-family="-apple-system, sans-serif" font-size="10" font-weight="700" fill="#dc2626" letter-spacing="1">BACKWARD (sem wrap)</text>
+            <g transform="translate(0, 8)" font-family="-apple-system, sans-serif" font-weight="700" text-anchor="middle">
+              <rect x="0" y="0" width="36" height="36" rx="6" fill="#E2B98D" stroke="#cbd5e1"/>
+              <text x="18" y="24" font-size="16" fill="#2E2418">C</text>
+              <text x="44" y="24" font-size="14" fill="#64748b">→</text>
+              <rect x="56" y="0" width="36" height="36" rx="6" fill="#E6CA9A" stroke="#cbd5e1"/>
+              <text x="74" y="24" font-size="16" fill="#2E2418">B</text>
+              <text x="100" y="24" font-size="14" fill="#64748b">=</text>
+              <rect x="116" y="0" width="36" height="36" rx="6" fill="#EAD9A8" stroke="#cbd5e1" stroke-width="2"/>
+              <text x="134" y="24" font-size="16" fill="#2E2418">A</text>
+            </g>
+            <text x="0" y="56" font-family="-apple-system, sans-serif" font-size="10" fill="#475569">prev(B) = A</text>
+          </g>
+        </g>
+      </svg>
+      <div class="figure-caption">Figura 2 — As duas regras de merge. Letras iguais avançam; letras adjacentes produzem o vizinho determinado pela direção do drag. Combinações fora dessas regras cancelam sem penalidade.</div>
+    </div>
+
+    <h3>Paleta cíclica das letras</h3>
+    <p>
+      Toda ocorrência da mesma letra renderiza com a mesma cor de fundo.
+      <strong>Adjacency cromática reforça adjacency alfabética:</strong> o
+      jogador identifica pares mergeáveis (alfabeticamente vizinhos) por scan
+      de cor. A paleta percorre um único giro de 360° em 26 passos com
+      saturação baixa-média e lightness média-alta — relaxante, jamais
+      pesada — e fecha suavemente em Z(32°) → A(40°) com ΔH 8°, exatamente
+      onde o wrap acontece.
+    </p>
+
+    <!-- FIGURE 3 — Paleta cíclica v2 -->
+    <div class="figure">
+      <svg viewBox="0 0 720 540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Paleta cíclica das 26 letras">
+        <rect x="0" y="0" width="720" height="540" fill="#F4ECE0"/>
+        <text x="360" y="28" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="14" font-weight="700" fill="#2E2418">Paleta Cíclica — 26 letras, glyph universal #2E2418, fundo da app #F4ECE0</text>
+        <text x="360" y="48" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#64748b" font-style="italic">Loop fecha em Z(32°) → A(40°) com ΔH 8° — onde o wrap Z↔A acontece</text>
+
+        <g font-family="-apple-system, sans-serif" text-anchor="middle">
+          <g transform="translate(40, 70)">
+            <rect x="0"   y="0" width="120" height="70" rx="8" fill="#EAD9A8"/><text x="60"  y="42" font-size="28" font-weight="700" fill="#2E2418">A</text><text x="60"  y="88" font-size="10" fill="#475569">#EAD9A8</text>
+            <rect x="128" y="0" width="120" height="70" rx="8" fill="#E6CA9A"/><text x="188" y="42" font-size="28" font-weight="700" fill="#2E2418">B</text><text x="188" y="88" font-size="10" fill="#475569">#E6CA9A</text>
+            <rect x="256" y="0" width="120" height="70" rx="8" fill="#E2B98D"/><text x="316" y="42" font-size="28" font-weight="700" fill="#2E2418">C</text><text x="316" y="88" font-size="10" fill="#475569">#E2B98D</text>
+            <rect x="384" y="0" width="120" height="70" rx="8" fill="#DCA787"/><text x="444" y="42" font-size="28" font-weight="700" fill="#2E2418">D</text><text x="444" y="88" font-size="10" fill="#475569">#DCA787</text>
+            <rect x="512" y="0" width="120" height="70" rx="8" fill="#D29586"/><text x="572" y="42" font-size="28" font-weight="700" fill="#2E2418">E</text><text x="572" y="88" font-size="10" fill="#475569">#D29586</text>
+          </g>
+          <g transform="translate(40, 170)">
+            <rect x="0"   y="0" width="120" height="70" rx="8" fill="#C68588"/><text x="60"  y="42" font-size="28" font-weight="700" fill="#2E2418">F</text><text x="60"  y="88" font-size="10" fill="#475569">#C68588</text>
+            <rect x="128" y="0" width="120" height="70" rx="8" fill="#BC7A92"/><text x="188" y="42" font-size="28" font-weight="700" fill="#2E2418">G</text><text x="188" y="88" font-size="10" fill="#475569">#BC7A92</text>
+            <rect x="256" y="0" width="120" height="70" rx="8" fill="#B47A9F"/><text x="316" y="42" font-size="28" font-weight="700" fill="#2E2418">H</text><text x="316" y="88" font-size="10" fill="#475569">#B47A9F</text>
+            <rect x="384" y="0" width="120" height="70" rx="8" fill="#AC7FAA"/><text x="444" y="42" font-size="28" font-weight="700" fill="#2E2418">I</text><text x="444" y="88" font-size="10" fill="#475569">#AC7FAA</text>
+            <rect x="512" y="0" width="120" height="70" rx="8" fill="#A187AF"/><text x="572" y="42" font-size="28" font-weight="700" fill="#2E2418">J</text><text x="572" y="88" font-size="10" fill="#475569">#A187AF</text>
+          </g>
+          <g transform="translate(40, 270)">
+            <rect x="0"   y="0" width="120" height="70" rx="8" fill="#928FB3"/><text x="60"  y="42" font-size="28" font-weight="700" fill="#2E2418">K</text><text x="60"  y="88" font-size="10" fill="#475569">#928FB3</text>
+            <rect x="128" y="0" width="120" height="70" rx="8" fill="#8597B6"/><text x="188" y="42" font-size="28" font-weight="700" fill="#2E2418">L</text><text x="188" y="88" font-size="10" fill="#475569">#8597B6</text>
+            <rect x="256" y="0" width="120" height="70" rx="8" fill="#7DA1B7"/><text x="316" y="42" font-size="28" font-weight="700" fill="#2E2418">M</text><text x="316" y="88" font-size="10" fill="#475569">#7DA1B7</text>
+            <rect x="384" y="0" width="120" height="70" rx="8" fill="#7CAEB5"/><text x="444" y="42" font-size="28" font-weight="700" fill="#2E2418">N</text><text x="444" y="88" font-size="10" fill="#475569">#7CAEB5</text>
+            <rect x="512" y="0" width="120" height="70" rx="8" fill="#82B6AB"/><text x="572" y="42" font-size="28" font-weight="700" fill="#2E2418">O</text><text x="572" y="88" font-size="10" fill="#475569">#82B6AB</text>
+          </g>
+          <g transform="translate(40, 370)">
+            <rect x="0"   y="0" width="120" height="70" rx="8" fill="#86B89E"/><text x="60"  y="42" font-size="28" font-weight="700" fill="#2E2418">P</text><text x="60"  y="88" font-size="10" fill="#475569">#86B89E</text>
+            <rect x="128" y="0" width="120" height="70" rx="8" fill="#8DB893"/><text x="188" y="42" font-size="28" font-weight="700" fill="#2E2418">Q</text><text x="188" y="88" font-size="10" fill="#475569">#8DB893</text>
+            <rect x="256" y="0" width="120" height="70" rx="8" fill="#98B98D"/><text x="316" y="42" font-size="28" font-weight="700" fill="#2E2418">R</text><text x="316" y="88" font-size="10" fill="#475569">#98B98D</text>
+            <rect x="384" y="0" width="120" height="70" rx="8" fill="#A6B989"/><text x="444" y="42" font-size="28" font-weight="700" fill="#2E2418">S</text><text x="444" y="88" font-size="10" fill="#475569">#A6B989</text>
+            <rect x="512" y="0" width="120" height="70" rx="8" fill="#B4B889"/><text x="572" y="42" font-size="28" font-weight="700" fill="#2E2418">T</text><text x="572" y="88" font-size="10" fill="#475569">#B4B889</text>
+          </g>
+          <g transform="translate(40, 470)">
+            <rect x="0"   y="0" width="120" height="36" rx="8" fill="#C0B68A"/><text x="60"  y="25" font-size="18" font-weight="700" fill="#2E2418">U  #C0B68A</text>
+            <rect x="128" y="0" width="120" height="36" rx="8" fill="#CBB48C"/><text x="188" y="25" font-size="18" font-weight="700" fill="#2E2418">V  #CBB48C</text>
+            <rect x="256" y="0" width="120" height="36" rx="8" fill="#D2B08D"/><text x="316" y="25" font-size="18" font-weight="700" fill="#2E2418">W  #D2B08D</text>
+            <rect x="384" y="0" width="120" height="36" rx="8" fill="#DBB295"/><text x="444" y="25" font-size="18" font-weight="700" fill="#2E2418">X  #DBB295</text>
+            <rect x="512" y="0" width="120" height="36" rx="8" fill="#E2BAA1"/><text x="572" y="25" font-size="18" font-weight="700" fill="#2E2418">Y  #E2BAA1</text>
+          </g>
+          <g transform="translate(40, 514)">
+            <rect x="0" y="0" width="120" height="22" rx="8" fill="#E7C9A7"/><text x="60" y="16" font-size="13" font-weight="700" fill="#2E2418">Z  #E7C9A7</text>
+            <text x="170" y="16" text-anchor="start" font-family="-apple-system, sans-serif" font-size="11" font-style="italic" fill="#475569">↻ wrap Z→A — fecha o loop</text>
+          </g>
+        </g>
+      </svg>
+      <div class="figure-caption">Figura 3 — Paleta cíclica das 26 letras. Vizinhos alfabéticos têm vizinhos cromáticos; o loop fecha suavemente em Z→A. Glyph universal <code>#2E2418</code>; fundo da app <code>#F4ECE0</code>.</div>
+    </div>
+
+    <h3>VFX de merge</h3>
+    <p>
+      Duração total <strong>320ms</strong> do início da fusão até cell
+      totalmente assentado. Sistema aceita novo drag a partir do ms 180 para
+      permitir chain-merge fluido. Phase 1 (0–180ms) narra a criação por
+      bloom + anel + fade-in do novo cell; Phase 2 (180–320ms) é um respiro
+      sutil de overshoot (1.0× → 1.08× em ms 220 → 1.0× em ms 320).
+    </p>
+
+    <!-- FIGURE 4 — VFX de merge timeline -->
+    <div class="figure">
+      <svg viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Timeline do VFX de merge">
+        <line x1="60" y1="220" x2="680" y2="220" stroke="#0f172a" stroke-width="1.5"/>
+        <g font-family="-apple-system, sans-serif" font-size="10" fill="#64748b" text-anchor="middle">
+          <line x1="60"  y1="216" x2="60"  y2="224" stroke="#0f172a"/><text x="60"  y="240">0ms</text>
+          <line x1="215" y1="216" x2="215" y2="224" stroke="#0f172a"/><text x="215" y="240">80ms</text>
+          <line x1="370" y1="216" x2="370" y2="224" stroke="#0f172a"/><text x="370" y="240">180ms</text>
+          <line x1="447" y1="216" x2="447" y2="224" stroke="#0f172a"/><text x="447" y="240">220ms</text>
+          <line x1="680" y1="216" x2="680" y2="224" stroke="#0f172a"/><text x="680" y="240">320ms</text>
+        </g>
+
+        <rect x="60" y="60" width="310" height="36" rx="6" fill="#fef3c7" stroke="#d97706"/>
+        <text x="215" y="84" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#92400e">Phase 1 — Impact (0–180ms): bloom, anel, fade-in do novo cell</text>
+
+        <rect x="370" y="60" width="310" height="36" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+        <text x="525" y="84" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#14532d">Phase 2 — Settle (180–320ms): respiro 1.0→1.08→1.0</text>
+
+        <g font-family="-apple-system, sans-serif" text-anchor="middle" font-weight="700">
+          <g transform="translate(40, 120)">
+            <rect x="0" y="0" width="40" height="40" rx="6" fill="#EAD9A8"/>
+            <text x="20" y="27" font-size="16" fill="#2E2418">A</text>
+            <text x="20" y="60" font-size="10" font-weight="600" fill="#64748b">source desaparece</text>
+          </g>
+          <g transform="translate(195, 120)">
+            <circle cx="20" cy="20" r="32" fill="#E6CA9A" opacity="0.55"/>
+            <rect x="0" y="0" width="40" height="40" rx="6" fill="#E6CA9A" opacity="0.6"/>
+            <text x="20" y="27" font-size="16" fill="#2E2418">B</text>
+            <text x="20" y="60" font-size="10" font-weight="600" fill="#64748b">bloom peak 0.55</text>
+          </g>
+          <g transform="translate(350, 120)">
+            <circle cx="20" cy="20" r="36" fill="none" stroke="#E6CA9A" stroke-width="1.5" opacity="0.0"/>
+            <rect x="0" y="0" width="40" height="40" rx="6" fill="#E6CA9A"/>
+            <text x="20" y="27" font-size="16" fill="#2E2418">B</text>
+            <text x="20" y="60" font-size="10" font-weight="600" fill="#64748b">bloom→0; cell pronto</text>
+          </g>
+          <g transform="translate(427, 113)">
+            <rect x="0" y="0" width="44" height="44" rx="6" fill="#E6CA9A"/>
+            <text x="22" y="30" font-size="17" fill="#2E2418">B</text>
+            <text x="22" y="67" font-size="10" font-weight="600" fill="#64748b">peak 1.08×</text>
+          </g>
+          <g transform="translate(660, 120)">
+            <rect x="0" y="0" width="40" height="40" rx="6" fill="#E6CA9A"/>
+            <text x="20" y="27" font-size="16" fill="#2E2418">B</text>
+            <text x="20" y="60" font-size="10" font-weight="600" fill="#64748b">assentado</text>
+          </g>
+        </g>
+
+        <text x="360" y="28" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="14" font-weight="700" fill="#0f172a">VFX de Merge — Timeline (A+A=B)</text>
+      </svg>
+      <div class="figure-caption">Figura 4 — VFX de merge (320ms total). A cor do bloom é a cor do <em>novo</em> cell: o feedback é "você criou um B", não "destruiu dois A".</div>
+    </div>
+
+    <h3>Animação de cascade</h3>
+    <p>
+      Após qualquer merge, o board se rearranja: letras acima do vazio descem
+      (180ms por célula, ease-in-out limpo sem bounce); novas letras entram
+      pelo topo com fade-in (220ms). Múltiplas colunas começam sincronizadas
+      e terminam livres — cada coluna pousa quando termina sua queda.
+    </p>
+
+    <!-- FIGURE 5 — Cascade em 3 frames -->
+    <div class="figure">
+      <svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animação de cascade em três frames">
+        <defs>
+          <marker id="arrCas" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+          </marker>
+        </defs>
+        <text x="360" y="24" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Cascade — 3 frames: merge → falling → spawn</text>
+
+        <g transform="translate(40, 60)" font-family="-apple-system, sans-serif" font-weight="700" text-anchor="middle">
+          <text x="100" y="-10" text-anchor="middle" font-size="11" fill="#94a3b8" letter-spacing="1">FRAME 1 — pós-merge</text>
+          <rect x="0"   y="0"  width="60" height="60" rx="6" fill="#EAD9A8" stroke="#cbd5e1"/><text x="30" y="40" font-size="22" fill="#2E2418">A</text>
+          <rect x="68"  y="0"  width="60" height="60" rx="6" fill="#E2B98D" stroke="#cbd5e1"/><text x="98" y="40" font-size="22" fill="#2E2418">C</text>
+          <rect x="136" y="0"  width="60" height="60" rx="6" fill="#DCA787" stroke="#cbd5e1"/><text x="166" y="40" font-size="22" fill="#2E2418">D</text>
+
+          <rect x="0"   y="68" width="60" height="60" rx="6" fill="#E6CA9A" stroke="#cbd5e1"/><text x="30" y="108" font-size="22" fill="#2E2418">B</text>
+          <rect x="68"  y="68" width="60" height="60" rx="6" fill="none" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+          <text x="98" y="108" font-size="10" fill="#94a3b8" font-style="italic">vazio</text>
+          <rect x="136" y="68" width="60" height="60" rx="6" fill="#EAD9A8" stroke="#cbd5e1"/><text x="166" y="108" font-size="22" fill="#2E2418">A</text>
+
+          <rect x="0"   y="136" width="60" height="60" rx="6" fill="#C68588" stroke="#cbd5e1"/><text x="30" y="176" font-size="22" fill="#2E2418">F</text>
+          <rect x="68"  y="136" width="60" height="60" rx="6" fill="#E6CA9A" stroke="#cbd5e1"/><text x="98" y="176" font-size="22" fill="#2E2418">B</text>
+          <rect x="136" y="136" width="60" height="60" rx="6" fill="#D29586" stroke="#cbd5e1"/><text x="166" y="176" font-size="22" fill="#2E2418">E</text>
+        </g>
+
+        <path d="M 248 150 L 282 150" stroke="#475569" stroke-width="1.5" marker-end="url(#arrCas)"/>
+
+        <g transform="translate(290, 60)" font-family="-apple-system, sans-serif" font-weight="700" text-anchor="middle">
+          <text x="100" y="-10" text-anchor="middle" font-size="11" fill="#16a34a" letter-spacing="1">FRAME 2 — falling 180ms</text>
+          <rect x="0"   y="0"  width="60" height="60" rx="6" fill="#EAD9A8" stroke="#cbd5e1"/><text x="30" y="40" font-size="22" fill="#2E2418">A</text>
+          <rect x="68"  y="34" width="60" height="60" rx="6" fill="#E2B98D" stroke="#16a34a" stroke-width="2"/><text x="98" y="74" font-size="22" fill="#2E2418">C</text>
+          <line x1="78"  y1="20" x2="78"  y2="32" stroke="#16a34a" stroke-width="1.5"/>
+          <line x1="98"  y1="14" x2="98"  y2="32" stroke="#16a34a" stroke-width="1.5"/>
+          <line x1="118" y1="20" x2="118" y2="32" stroke="#16a34a" stroke-width="1.5"/>
+          <rect x="136" y="0"  width="60" height="60" rx="6" fill="#DCA787" stroke="#cbd5e1"/><text x="166" y="40" font-size="22" fill="#2E2418">D</text>
+
+          <rect x="0"   y="68" width="60" height="60" rx="6" fill="#E6CA9A" stroke="#cbd5e1"/><text x="30" y="108" font-size="22" fill="#2E2418">B</text>
+          <rect x="68"  y="68" width="60" height="60" rx="6" fill="none" stroke="#cbd5e1" stroke-dasharray="4 3"/>
+          <rect x="136" y="68" width="60" height="60" rx="6" fill="#EAD9A8" stroke="#cbd5e1"/><text x="166" y="108" font-size="22" fill="#2E2418">A</text>
+
+          <rect x="0"   y="136" width="60" height="60" rx="6" fill="#C68588" stroke="#cbd5e1"/><text x="30" y="176" font-size="22" fill="#2E2418">F</text>
+          <rect x="68"  y="136" width="60" height="60" rx="6" fill="#E6CA9A" stroke="#cbd5e1"/><text x="98" y="176" font-size="22" fill="#2E2418">B</text>
+          <rect x="136" y="136" width="60" height="60" rx="6" fill="#D29586" stroke="#cbd5e1"/><text x="166" y="176" font-size="22" fill="#2E2418">E</text>
+        </g>
+
+        <path d="M 498 150 L 532 150" stroke="#475569" stroke-width="1.5" marker-end="url(#arrCas)"/>
+
+        <g transform="translate(540, 60)" font-family="-apple-system, sans-serif" font-weight="700" text-anchor="middle">
+          <text x="100" y="-10" text-anchor="middle" font-size="11" fill="#2563eb" letter-spacing="1">FRAME 3 — spawn 220ms</text>
+          <rect x="68"  y="-20" width="60" height="36" rx="6" fill="#7DA1B7" opacity="0.5" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <text x="98" y="3" font-size="14" fill="#2E2418" opacity="0.7">M</text>
+          <text x="98" y="-26" font-size="9" fill="#2563eb">novo</text>
+
+          <rect x="0"   y="0"  width="60" height="60" rx="6" fill="#EAD9A8" stroke="#cbd5e1"/><text x="30" y="40" font-size="22" fill="#2E2418">A</text>
+          <rect x="68"  y="0"  width="60" height="60" rx="6" fill="#E2B98D" stroke="#cbd5e1"/><text x="98" y="40" font-size="22" fill="#2E2418">C</text>
+          <rect x="136" y="0"  width="60" height="60" rx="6" fill="#DCA787" stroke="#cbd5e1"/><text x="166" y="40" font-size="22" fill="#2E2418">D</text>
+
+          <rect x="0"   y="68" width="60" height="60" rx="6" fill="#E6CA9A" stroke="#cbd5e1"/><text x="30" y="108" font-size="22" fill="#2E2418">B</text>
+          <rect x="68"  y="68" width="60" height="60" rx="6" fill="#7CAEB5" stroke="#cbd5e1"/><text x="98" y="108" font-size="22" fill="#2E2418">N</text>
+          <rect x="136" y="68" width="60" height="60" rx="6" fill="#EAD9A8" stroke="#cbd5e1"/><text x="166" y="108" font-size="22" fill="#2E2418">A</text>
+
+          <rect x="0"   y="136" width="60" height="60" rx="6" fill="#C68588" stroke="#cbd5e1"/><text x="30" y="176" font-size="22" fill="#2E2418">F</text>
+          <rect x="68"  y="136" width="60" height="60" rx="6" fill="#E6CA9A" stroke="#cbd5e1"/><text x="98" y="176" font-size="22" fill="#2E2418">B</text>
+          <rect x="136" y="136" width="60" height="60" rx="6" fill="#D29586" stroke="#cbd5e1"/><text x="166" y="176" font-size="22" fill="#2E2418">E</text>
+        </g>
+      </svg>
+      <div class="figure-caption">Figura 5 — Cascade em três frames: o vazio sobe pela coluna enquanto a letra de cima desce e uma nova entra pelo topo com fade-in. Sem bounce no pouso — bounce evocaria match-3 candy, anti-zen.</div>
+    </div>
+
+    <h3>Loop de gameplay</h3>
+
+    <!-- FIGURE 3: Gameplay loop (now with drop zone + pause + highlight) -->
+    <div class="figure">
+      <svg viewBox="0 0 720 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fluxograma do loop de gameplay">
+        <defs>
+          <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+          </marker>
+        </defs>
+
+        <!-- Step 1: Ler dica -->
+        <g>
+          <rect x="20" y="40" width="130" height="60" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+          <text x="85" y="68" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#1e3a8a">Ler dica</text>
+          <text x="85" y="86" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#1e40af">e analisar lacunas</text>
+        </g>
+        <path d="M 150 70 L 178 70" stroke="#475569" stroke-width="1.5" marker-end="url(#arr2)"/>
+
+        <!-- Step 2: Hipótese -->
+        <g>
+          <rect x="180" y="40" width="130" height="60" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+          <text x="245" y="68" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#1e3a8a">Formar hipótese</text>
+          <text x="245" y="86" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#1e40af">qual letra tentar?</text>
+        </g>
+        <path d="M 310 70 L 338 70" stroke="#475569" stroke-width="1.5" marker-end="url(#arr2)"/>
+
+        <!-- Step 3: Merge -->
+        <g>
+          <rect x="340" y="40" width="130" height="60" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+          <text x="405" y="68" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#92400e">Merge até a letra</text>
+          <text x="405" y="86" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#b45309">(livre, sem custo)</text>
+        </g>
+        <path d="M 470 70 L 498 70" stroke="#475569" stroke-width="1.5" marker-end="url(#arr2)"/>
+
+        <!-- Step 4: Drag para zona de drop -->
+        <g>
+          <rect x="500" y="40" width="200" height="60" rx="8" fill="#fffbeb" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <text x="600" y="64" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#92400e">Arrasta p/ zona de drop</text>
+          <text x="600" y="80" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#b45309">acima das lacunas</text>
+          <text x="600" y="94" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#b45309" font-style="italic">(NÃO dentro das lacunas)</text>
+        </g>
+        <path d="M 600 100 L 600 130" stroke="#475569" stroke-width="1.5" marker-end="url(#arr2)"/>
+
+        <!-- Step 5: Pausa + highlight -->
+        <g>
+          <rect x="500" y="135" width="200" height="56" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+          <text x="600" y="158" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#92400e">Pausa &amp; highlight</text>
+          <text x="600" y="176" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#b45309">drop zone confirma intenção</text>
+        </g>
+        <path d="M 600 191 L 600 215" stroke="#475569" stroke-width="1.5" marker-end="url(#arr2)"/>
+
+        <!-- Step 6: Commit (release) -->
+        <g>
+          <rect x="500" y="220" width="200" height="56" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="600" y="243" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#7f1d1d">Solta = commit</text>
+          <text x="600" y="261" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#991b1b">único momento que custa</text>
+        </g>
+        <path d="M 600 276 L 600 300" stroke="#475569" stroke-width="1.5" marker-end="url(#arr2)"/>
+
+        <!-- Result branch -->
+        <g>
+          <rect x="500" y="305" width="95" height="44" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+          <text x="547" y="323" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#14532d">Acerto</text>
+          <text x="547" y="340" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#166534">preenche lacuna</text>
+
+          <rect x="605" y="305" width="95" height="44" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="652" y="323" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#7f1d1d">Erro</text>
+          <text x="652" y="340" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#991b1b">−1 tentativa</text>
+        </g>
+
+        <!-- Loop back arrow -->
+        <path d="M 547 349 Q 547 365 300 365 Q 85 365 85 100" stroke="#475569" stroke-width="1.5" fill="none" stroke-dasharray="4 4" marker-end="url(#arr2)"/>
+        <text x="320" y="370" font-family="-apple-system, sans-serif" font-size="11" font-style="italic" fill="#64748b">Repete até vitória (palavra completa) ou derrota (tentativas = 0)</text>
+
+        <!-- End states -->
+        <g transform="translate(20, 135)">
+          <rect x="0" y="0" width="200" height="44" rx="8" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+          <text x="100" y="20" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#0f172a">Fim de jogo</text>
+          <text x="100" y="36" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#475569">Vitória ou Derrota → Rejogar</text>
+        </g>
+
+        <!-- Cancel paths (annotated) -->
+        <g transform="translate(20, 200)">
+          <rect x="0" y="0" width="280" height="100" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+          <text x="140" y="20" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#475569" letter-spacing="1">CAMINHOS DE CANCELAMENTO</text>
+          <text x="14" y="42" font-family="-apple-system, sans-serif" font-size="10" fill="#475569">• Solta sobre letra diferente → snap-back</text>
+          <text x="14" y="58" font-family="-apple-system, sans-serif" font-size="10" fill="#475569">• Solta fora de board ou zona de drop → snap-back</text>
+          <text x="14" y="74" font-family="-apple-system, sans-serif" font-size="10" fill="#475569">• Sai da zona de drop antes da pausa terminar → cancela</text>
+          <text x="14" y="90" font-family="-apple-system, sans-serif" font-size="10" fill="#475569" font-style="italic">Sem penalidade em nenhum caso.</text>
+        </g>
+      </svg>
+      <div class="figure-caption">Figura 3 — Loop principal. O merge é fluido e livre; o commit exige passar pela <strong>zona de drop</strong>, aguardar a <strong>pausa</strong> e ver o <strong>highlight</strong> antes de soltar.</div>
+    </div>
+  </section>
+
+  <!-- ============== PROGRESSÃO ============== -->
+  <section id="progressao">
+    <h2>3. Estrutura de Progressão</h2>
+    <ul>
+      <li><strong>Modo endless:</strong> níveis se sucedem indefinidamente com palavras randomizadas. Não há fim definido.</li>
+      <li>A dificuldade escala por: tamanho do board (5x5 → 8x8), tamanho/complexidade da palavra e orçamento de tentativas (ver Pillar 2).</li>
+      <li>Em caso de derrota, o jogador escolhe entre <strong>recomeçar do nível 1</strong> ou <strong>refazer o nível atual</strong> — sempre com nova palavra randomizada.</li>
+    </ul>
+
+    <h3>Breakpoints de tentativas</h3>
+    <p>A transição é abrupta (não interpolada) para criar momentos memoráveis de aumento de dificuldade. A redução é sinalizada claramente quando o jogador entra na nova faixa.</p>
+
+    <!-- FIGURE 7: Attempt budget breakpoints (NEW) -->
+    <div class="figure">
+      <svg viewBox="0 0 720 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Visualização dos breakpoints de orçamento de tentativas">
+        <!-- Timeline axis -->
+        <line x1="40" y1="240" x2="680" y2="240" stroke="#0f172a" stroke-width="1.5"/>
+        <text x="40" y="262" font-family="-apple-system, sans-serif" font-size="10" font-weight="600" fill="#64748b">Nível 1</text>
+        <text x="360" y="262" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" font-weight="600" fill="#64748b">Nível 10</text>
+        <text x="680" y="262" text-anchor="end" font-family="-apple-system, sans-serif" font-size="10" font-weight="600" fill="#64748b">Nível 11+</text>
+
+        <!-- Segment 1: Levels 1-5 — 5 attempts -->
+        <rect x="40" y="120" width="200" height="120" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+        <text x="140" y="100" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#14532d">Níveis 1–5</text>
+        <text x="140" y="148" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="32" font-weight="700" fill="#16a34a">5</text>
+        <text x="140" y="172" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#166534">tentativas</text>
+        <!-- 5 hearts -->
+        <g transform="translate(74, 188)">
+          <circle cx="0" cy="0" r="6" fill="#dc2626"/>
+          <circle cx="20" cy="0" r="6" fill="#dc2626"/>
+          <circle cx="40" cy="0" r="6" fill="#dc2626"/>
+          <circle cx="60" cy="0" r="6" fill="#dc2626"/>
+          <circle cx="80" cy="0" r="6" fill="#dc2626"/>
+        </g>
+
+        <!-- Drop arrow + label between -->
+        <path d="M 240 180 L 280 180" stroke="#d97706" stroke-width="2" marker-end="url(#arr3)"/>
+        <text x="260" y="172" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" font-weight="700" fill="#b45309">−1</text>
+
+        <!-- Segment 2: Levels 6-10 — 4 attempts -->
+        <rect x="280" y="135" width="160" height="105" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+        <text x="360" y="100" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#92400e">Níveis 6–10</text>
+        <text x="360" y="158" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="28" font-weight="700" fill="#d97706">4</text>
+        <text x="360" y="180" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#78350f">tentativas</text>
+        <!-- 4 hearts -->
+        <g transform="translate(312, 200)">
+          <circle cx="0" cy="0" r="6" fill="#dc2626"/>
+          <circle cx="20" cy="0" r="6" fill="#dc2626"/>
+          <circle cx="40" cy="0" r="6" fill="#dc2626"/>
+          <circle cx="60" cy="0" r="6" fill="#dc2626"/>
+          <circle cx="80" cy="0" r="6" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>
+        </g>
+
+        <!-- Drop arrow + label -->
+        <path d="M 440 180 L 480 180" stroke="#dc2626" stroke-width="2" marker-end="url(#arr3)"/>
+        <text x="460" y="172" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" font-weight="700" fill="#991b1b">−1</text>
+
+        <!-- Segment 3: Levels 11+ — 3 attempts -->
+        <rect x="480" y="150" width="200" height="90" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+        <text x="580" y="100" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#7f1d1d">Níveis 11+</text>
+        <text x="580" y="178" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="26" font-weight="700" fill="#dc2626">3</text>
+        <text x="580" y="198" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" fill="#7f1d1d">tentativas</text>
+        <!-- 3 hearts -->
+        <g transform="translate(522, 218)">
+          <circle cx="0" cy="0" r="6" fill="#dc2626"/>
+          <circle cx="20" cy="0" r="6" fill="#dc2626"/>
+          <circle cx="40" cy="0" r="6" fill="#dc2626"/>
+          <circle cx="60" cy="0" r="6" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>
+          <circle cx="80" cy="0" r="6" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>
+        </g>
+
+        <!-- Header -->
+        <text x="360" y="32" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Orçamento de Tentativas por Breakpoint</text>
+        <text x="360" y="50" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#64748b" font-style="italic">Transição abrupta — sinalizada inequivocamente ao jogador na entrada da faixa</text>
+
+        <defs>
+          <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f172a"/>
+          </marker>
+        </defs>
+      </svg>
+      <div class="figure-caption">Figura 6 — Breakpoints de tentativas. Cada transição (5→4, 4→3) é um momento de dificuldade memorável, comunicado de forma clara.</div>
+    </div>
+  </section>
+
+  <!-- ============== IDIOMA & CATEGORIAS ============== -->
+  <section id="idioma">
+    <h2>4. Idioma &amp; Categorias</h2>
+    <p><strong>Idioma:</strong> Português (Brasil).</p>
+    <p>
+      O jogo opera sobre <strong>nove categorias temáticas</strong>, sorteadas
+      a cada rodada. O jogador vê a categoria ativa no HUD logo acima do
+      nível, e a dica imediatamente abaixo. O schema do Banco de Palavras
+      suporta categoria via campo dedicado, então adicionar/remover
+      categorias é operação de dados, não de código.
+    </p>
+
+    <table>
+      <thead>
+        <tr><th>Categoria</th><th>Conteúdo</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Animais</strong></td><td>Fauna doméstica e selvagem</td></tr>
+        <tr><td><strong>Cidades</strong></td><td>Capitais e cidades icônicas do mundo</td></tr>
+        <tr><td><strong>Filmes</strong></td><td>Títulos cinematográficos consagrados (multi-palavra suportado: ex. <em>HARRY POTTER</em>, <em>INDIANA JONES</em>)</td></tr>
+        <tr><td><strong>Séries</strong></td><td>Séries de TV</td></tr>
+        <tr><td><strong>Atores/Atrizes</strong></td><td>Nomes de intérpretes — entradas multi-palavra (ex. <em>TOM HANKS</em>)</td></tr>
+        <tr><td><strong>Corpo Humano</strong></td><td>Partes anatômicas e órgãos</td></tr>
+        <tr><td><strong>Animações</strong></td><td>Personagens de animação ocidental e oriental</td></tr>
+        <tr><td><strong>Personagens</strong></td><td>Figuras icônicas de filmes, séries e literatura</td></tr>
+        <tr><td><strong>Esportes</strong></td><td>Modalidades</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <div class="label">Termos multi-palavra</div>
+      <p>Entradas como <em>"HARRY POTTER"</em>, <em>"TOM HANKS"</em> ou <em>"INDIANA JONES"</em> são suportadas. Os espaços entre palavras aparecem <strong>pré-revelados</strong> como pausas visuais entre os grupos de lacunas — não são letras jogáveis e não consomem progresso. O jogador só precisa descobrir as letras.</p>
+    </div>
+  </section>
+
+  <!-- ============== PILLARS ============== -->
+  <section id="pillars">
+    <h2>5. Pillars</h2>
+    <p>Os três pillars definem o que o design deve proteger. Cada pillar carrega um teste de design explícito para arbitrar decisões futuras.</p>
+
+    <!-- FIGURE 5: Pillars structure -->
+    <div class="figure">
+      <svg viewBox="0 0 720 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama dos três pillars">
+        <polygon points="60,60 660,60 600,30 120,30" fill="#0f172a"/>
+        <text x="360" y="52" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#ffffff" letter-spacing="1">CORE FANTASY — "Sei qual é o termo, mas preciso construir a letra."</text>
+
+        <g>
+          <rect x="80" y="80" width="160" height="200" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+          <circle cx="160" cy="106" r="16" fill="#2563eb"/>
+          <text x="160" y="112" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="14" font-weight="700" fill="#ffffff">1</text>
+          <text x="160" y="142" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#1e3a8a">Dedução antes</text>
+          <text x="160" y="158" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#1e3a8a">da sorte</text>
+          <line x1="100" y1="174" x2="220" y2="174" stroke="#93c5fd" stroke-width="1"/>
+          <text x="160" y="194" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" font-weight="700" fill="#1e40af" letter-spacing="1">PROTEGE</text>
+          <text x="160" y="216" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#1e40af">A qualidade</text>
+          <text x="160" y="232" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#1e40af">informativa da dica</text>
+          <text x="160" y="256" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" font-style="italic" fill="#3b82f6">Teste: ≥60% nomeia</text>
+          <text x="160" y="270" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" font-style="italic" fill="#3b82f6">o termo sem lacunas</text>
+        </g>
+
+        <g>
+          <rect x="280" y="80" width="160" height="200" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+          <circle cx="360" cy="106" r="16" fill="#dc2626"/>
+          <text x="360" y="112" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="14" font-weight="700" fill="#ffffff">2</text>
+          <text x="360" y="142" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#7f1d1d">Tensão por escassez</text>
+          <text x="360" y="158" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#7f1d1d">de tentativas</text>
+          <line x1="300" y1="174" x2="420" y2="174" stroke="#fca5a5" stroke-width="1"/>
+          <text x="360" y="194" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" font-weight="700" fill="#991b1b" letter-spacing="1">PROTEGE</text>
+          <text x="360" y="216" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#991b1b">O orçamento como</text>
+          <text x="360" y="232" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#991b1b">única alavanca</text>
+          <text x="360" y="256" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" font-style="italic" fill="#dc2626">5 → 4 → 3 tentativas</text>
+          <text x="360" y="270" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" font-style="italic" fill="#dc2626">Merge nunca custa</text>
+        </g>
+
+        <g>
+          <rect x="480" y="80" width="160" height="200" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+          <circle cx="560" cy="106" r="16" fill="#16a34a"/>
+          <text x="560" y="112" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="14" font-weight="700" fill="#ffffff">3</text>
+          <text x="560" y="142" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#14532d">Merge layer é a</text>
+          <text x="560" y="158" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#14532d">superfície de expansão</text>
+          <line x1="500" y1="174" x2="620" y2="174" stroke="#86efac" stroke-width="1"/>
+          <text x="560" y="194" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" font-weight="700" fill="#166534" letter-spacing="1">PROTEGE</text>
+          <text x="560" y="216" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#166534">A coerência de</text>
+          <text x="560" y="232" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#166534">expansões futuras</text>
+          <text x="560" y="256" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" font-style="italic" fill="#16a34a">Power-ups ajudam,</text>
+          <text x="560" y="270" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" font-style="italic" fill="#16a34a">não substituem dedução</text>
+        </g>
+
+        <rect x="50" y="284" width="620" height="20" fill="#0f172a"/>
+        <text x="360" y="298" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#ffffff" letter-spacing="1">FUNDAÇÃO — Paciência é virtude, chute é penalidade</text>
+      </svg>
+      <div class="figure-caption">Figura 5 — Os três pillars sustentam a Core Fantasy. Cada um protege uma propriedade distinta do design.</div>
+    </div>
+
+    <!-- Pillar 1 -->
+    <div class="pillar-card">
+      <h3><span class="pillar-num">1</span>Dedução antes da sorte</h3>
+      <p>
+        A dica deve ser informativa o suficiente para que um jogador atento
+        possa resolver sem depender de frequência estatística de letras.
+      </p>
+      <div class="callout">
+        <div class="label">Design Test</div>
+        <p>Dada a dica <em>sem</em> as lacunas, ≥60% dos jogadores nomeiam o termo frio. Se a dica falha esse teste, ela viola o pillar — reescreve ou descarta.</p>
+      </div>
+
+      <h4>Rubrica de dicas — exemplos (tema Animais)</h4>
+      <div class="grid-2">
+        <div class="clue-card good">
+          <div class="clue-text">"Mamífero felino, listrado em laranja e preto, vive em florestas asiáticas."</div>
+          <div class="clue-verdict">Dica boa → TIGRE</div>
+          <div class="clue-rationale">Espécie, padrão visual único e bioma. Convergência de pistas leva a uma resposta dominante.</div>
+        </div>
+        <div class="clue-card good">
+          <div class="clue-text">"Mamífero aquático, o maior animal do planeta, vive nos oceanos."</div>
+          <div class="clue-verdict">Dica boa → BALEIA</div>
+          <div class="clue-rationale">Superlativo descritivo ("maior"), habitat e classe convergem para uma única resposta plausível.</div>
+        </div>
+        <div class="clue-card bad">
+          <div class="clue-text">"Animal de quatro patas."</div>
+          <div class="clue-verdict">Dica ruim → ambíguo</div>
+          <div class="clue-rationale">Cardinalidade enorme (cachorro, gato, cavalo, vaca, leão...). Jogador é forçado a frequência-testing. Viola o Pillar 1.</div>
+        </div>
+        <div class="clue-card bad">
+          <div class="clue-text">"Animal que voa."</div>
+          <div class="clue-verdict">Dica ruim → ambíguo</div>
+          <div class="clue-rationale">Inclui qualquer ave, morcegos, insetos. Sem distinção espécie/tamanho/habitat, falha o teste de ≥60% de nomeação cega.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pillar 2 -->
+    <div class="pillar-card">
+      <h3><span class="pillar-num">2</span>Tensão por escassez de tentativas</h3>
+      <p>
+        O orçamento de tentativas é a <strong>única</strong> alavanca de pressão do
+        jogo. Sem timer, sem custo de merge. Apenas letras erradas
+        comprometidas contra a palavra custam −1 tentativa.
+      </p>
+
+      <h4>Orçamento por breakpoint</h4>
+      <table>
+        <thead>
+          <tr><th>Faixa de níveis</th><th>Tentativas</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Níveis 1–5</td><td><strong>5 tentativas</strong></td></tr>
+          <tr><td>Níveis 6–10</td><td><strong>4 tentativas</strong></td></tr>
+          <tr><td>Níveis 11+</td><td><strong>3 tentativas</strong></td></tr>
+        </tbody>
+      </table>
+      <p>A transição é abrupta (não interpolada) para criar momentos memoráveis. A redução é sinalizada claramente ao entrar na nova faixa.</p>
+
+      <div class="callout warn">
+        <div class="label">Função do orçamento</div>
+        <p>O orçamento serve para <strong>forçar disciplina de dedução</strong>, não para constituir o desafio principal do jogo. O jogador tem tempo livre para pensar e planejar; o que ele <strong>não</strong> pode fazer é frequência-testing (tentar A, E, O sem motivo). O orçamento é a alavanca que torna paciência uma virtude e chute uma penalidade.</p>
+      </div>
+
+      <div class="callout">
+        <div class="label">Regra de balanceamento</div>
+        <p>Toda dificuldade adicional do jogo deve atravessar variações na <strong>dica</strong>, no <strong>tamanho da palavra</strong>, no <strong>tamanho do board</strong>, ou nas <strong>transições de breakpoint</strong> — nunca custos adicionais no merge.</p>
+      </div>
+    </div>
+
+    <!-- Pillar 3 -->
+    <div class="pillar-card">
+      <h3><span class="pillar-num">3</span>O merge layer é a superfície de expansão</h3>
+      <p>
+        Toda nova mecânica do jogo — power-ups, dicas adicionais, modificadores,
+        especiais — deve nascer no board de merge ou ser produzida via merge.
+        E toda nova mecânica deve servir o Pillar 1 (ajudar dedução), nunca
+        atalhá-lo.
+      </p>
+
+      <div class="callout">
+        <div class="label">Importante</div>
+        <p>Power-ups operam na camada de <strong>dedução da palavra</strong>, não na camada de economia do merge. O merge é o canal de manifestação; a entrega de valor é ajuda à descoberta da palavra.</p>
+      </div>
+
+      <h4>Matriz de validade de power-ups</h4>
+      <p>Teste de design para qualquer novo conteúdo futuro: deve passar nos dois eixos.</p>
+
+      <!-- FIGURE 6: Power-up validity matrix -->
+      <div class="figure" style="padding: 16px;">
+        <svg viewBox="0 0 640 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Matriz de validade de power-ups">
+          <line x1="80" y1="40" x2="80" y2="300" stroke="#0f172a" stroke-width="1.5"/>
+          <line x1="80" y1="300" x2="600" y2="300" stroke="#0f172a" stroke-width="1.5"/>
+
+          <text x="40" y="40" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#0f172a">Aparece no board /</text>
+          <text x="40" y="54" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#0f172a">via merge?</text>
+          <text x="60" y="100" text-anchor="end" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#16a34a">SIM</text>
+          <text x="60" y="240" text-anchor="end" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#dc2626">NÃO</text>
+
+          <text x="340" y="332" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#0f172a">O que faz com a dedução da palavra?</text>
+          <text x="220" y="318" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#16a34a">AJUDA</text>
+          <text x="460" y="318" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#dc2626">SUBSTITUI</text>
+
+          <line x1="340" y1="40" x2="340" y2="300" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>
+          <line x1="80" y1="170" x2="600" y2="170" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>
+
+          <rect x="82" y="42" width="256" height="126" fill="#dcfce7" opacity="0.5"/>
+          <text x="210" y="68" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#14532d">✓ VÁLIDO</text>
+          <text x="210" y="92" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#166534">Revela letra do board que está na palavra</text>
+          <text x="210" y="108" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#166534">Exclui letra que não está na palavra</text>
+          <text x="210" y="124" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#166534">Dá sinônimo, mostra contexto</text>
+          <text x="210" y="140" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#166534">Narra a categoria do termo</text>
+
+          <rect x="342" y="42" width="256" height="126" fill="#fee2e2" opacity="0.5"/>
+          <text x="470" y="68" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#7f1d1d">✗ REJEITADO</text>
+          <text x="470" y="96" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#991b1b">Revela a palavra inteira</text>
+          <text x="470" y="116" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#991b1b">Preenche letra automaticamente</text>
+          <text x="470" y="132" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#991b1b">nas lacunas</text>
+
+          <rect x="82" y="172" width="256" height="126" fill="#fee2e2" opacity="0.5"/>
+          <text x="210" y="200" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#7f1d1d">✗ REJEITADO</text>
+          <text x="210" y="228" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#991b1b">Mesmo que ajude a deduzir,</text>
+          <text x="210" y="244" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#991b1b">não nasce no merge layer →</text>
+          <text x="210" y="260" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#991b1b">viola Pillar 3</text>
+
+          <rect x="342" y="172" width="256" height="126" fill="#fee2e2" opacity="0.5"/>
+          <text x="470" y="200" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="700" fill="#7f1d1d">✗ REJEITADO</text>
+          <text x="470" y="228" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#991b1b">Viola Pillar 1 e Pillar 3</text>
+          <text x="470" y="244" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#991b1b">simultaneamente.</text>
+        </svg>
+        <div class="figure-caption">Figura 6 — Apenas o quadrante "nasce no merge + ajuda dedução" é válido. Os outros três falham um ou ambos pillars.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== ANTI-PILLARS ============== -->
+  <section id="anti">
+    <h2>6. Anti-pillars — o que este jogo NÃO é</h2>
+    <ul>
+      <li><strong>Não é um jogo de progressão de longo prazo</strong> — sem XP, sem unlocks, sem meta-níveis que gateiem conteúdo ou alterem mecânicas. Estatísticas pessoais comparativas (melhor desempenho no mesmo nível) são exibidas na tela de vitória como transparência narrativa, não como mecânica de progressão — não gateiam nada nem alteram o jogo.</li>
+      <li><strong>Não pressiona com timer</strong> — nem dentro da rodada, nem entre rodadas. O jogador tem tempo livre para pensar e planejar merges.</li>
+      <li><strong>Não pune com derrotas duras</strong> — derrota mostra a palavra correta e oferece nova rodada imediata.</li>
+      <li><strong>Não cobra recursos pelo merge</strong> — o merge é livre. Qualquer proposta de custo de merge será rejeitada por conflito direto com Pillar 2.</li>
+      <li><strong>Não usa power-ups que substituam a dedução</strong> — power-ups que revelem a palavra ou preencham lacunas automaticamente serão rejeitados por conflito com Pillar 3.</li>
+      <li><strong>Não é jogo de reflexo.</strong> A paciência do jogador é virtude, não obstáculo.</li>
+    </ul>
+  </section>
+
+  <!-- ============== UX FLOW ============== -->
+  <section id="ux">
+    <h2>7. Fluxo de Interação (UX)</h2>
+    <p>
+      Documento creative companion: detalha como o jogador interage com as
+      mecânicas descritas acima. Detalhes de execução visual (paleta,
+      animação, tipografia, easings, durações exatas) ficam abertos para os
+      sub-agentes de arte e UI sob a diretriz "zen e minimalista".
+    </p>
+
+    <h3>Hierarquia visual de prioridade</h3>
+    <p>Em ordem decrescente de proeminência na tela:</p>
+    <ol>
+      <li><strong>Board de merge</strong> — elemento principal de interação</li>
+      <li><strong>Lacunas da palavra</strong> — alvo da dedução</li>
+      <li><strong>Dica</strong> — texto descritivo do termo</li>
+      <li><strong>Contador de tentativas</strong> — feedback visual claro quando o jogador comete um erro (perda de tentativa precisa ser inequívoca)</li>
+      <li><strong>Letter Status Display</strong> — estado de cada letra do alfabeto (não tentada / acertou / errou)</li>
+    </ol>
+    <p>A hierarquia governa decisões de tamanho, posição e contraste visual. O board ocupa o centro de atenção; o status display é periférico mas sempre visível.</p>
+
+    <h3>Merge (letras iguais ou adjacentes)</h3>
+    <p>Letras se combinam por <strong>duas regras simultâneas</strong>, ambas com wrap circular Z↔A — ver Figura 2 acima para visualização das regras.</p>
+    <ol>
+      <li>Jogador toca em uma letra do board e inicia drag.</li>
+      <li>Durante o drag, a letra acompanha o dedo.</li>
+      <li><strong>Drop sobre letra igual</strong> → merge (regra 1: <code>A+A=B</code> ... <code>Z+Z=A</code> com wrap), com VFX.</li>
+      <li><strong>Drop sobre letra adjacente no alfabeto</strong> → merge (regra 2): forward (<code>A→B = C</code>, <code>Y→Z = A</code> wrap) ou backward (<code>B→A = Z</code> wrap, <code>C→B = A</code>) conforme a direção do drag.</li>
+      <li><strong>Drop sobre letra nem igual nem adjacente</strong> → ação cancelada, snap-back para posição original, sem penalidade.</li>
+      <li><strong>Drop fora do board</strong> (e fora da área de commit) → ação cancelada, snap-back.</li>
+    </ol>
+    <p>Após qualquer merge bem-sucedido, o board executa cascata: letras acima da posição vazia descem, e novas letras randomizadas entram pelo topo (ver Figura 5).</p>
+
+    <h3>Commit (tentativa de letra contra a palavra)</h3>
+    <p>Esta é a única ação que custa no jogo — precisa de proteção contra misdrag.</p>
+    <ol>
+      <li>Jogador arrasta uma letra do board em direção à área da palavra.</li>
+      <li>Quando o drag entra na <strong>zona de drop de commit</strong> (uma região visualmente distinta acima/próxima das lacunas — <strong>NÃO dentro das lacunas</strong>), inicia uma pequena pausa de detecção (timing exato a ser definido pelos sub-agentes de UI/art-director).</li>
+      <li>Após a pausa, a zona de drop recebe <strong>highlight visual de confirmação</strong> — sinalizando que soltar ali confirmará a tentativa.</li>
+      <li>Soltar na zona de drop = <strong>commit</strong>:
+        <ul>
+          <li><strong>Letra correta:</strong> as lacunas correspondentes são preenchidas com a letra (incluindo todas as ocorrências na palavra, no padrão clássico de forca); VFX de acerto; nenhuma tentativa consumida.</li>
+          <li><strong>Letra errada:</strong> feedback VFX claro de erro (com ênfase no contador de tentativas decrescendo); −1 tentativa; nenhuma lacuna preenchida.</li>
+        </ul>
+      </li>
+      <li>Mover o drag para fora da zona de drop <strong>antes da pausa terminar</strong> = cancela o commit; soltar fora = snap-back.</li>
+    </ol>
+
+    <div class="callout bad">
+      <div class="label">Regra crítica</div>
+      <p>Letras <strong>NÃO PODEM aparecer dentro das lacunas durante o drag</strong>. Isso vazaria informação visual sobre encaixe e quebraria a integridade do Pillar 1. A letra arrastada só entra nas lacunas como <strong>resultado</strong> de um commit correto.</p>
+    </div>
+
+    <!-- FIGURE 8: Commit gesture flow (NEW) -->
+    <div class="figure">
+      <svg viewBox="0 0 720 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fluxo do gesto de commit">
+        <defs>
+          <marker id="arrCommit" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+          </marker>
+          <marker id="arrCancel" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626"/>
+          </marker>
+        </defs>
+
+        <text x="360" y="24" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="14" font-weight="700" fill="#0f172a">Gesto de Commit — Fluxo Completo</text>
+
+        <!-- Step 1: Drag -->
+        <g transform="translate(20, 60)">
+          <rect x="0" y="0" width="120" height="70" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+          <text x="60" y="22" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#1e3a8a">1. Drag</text>
+          <text x="60" y="42" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#1e40af">jogador toca uma</text>
+          <text x="60" y="56" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#1e40af">letra e arrasta</text>
+        </g>
+        <path d="M 140 95 L 168 95" stroke="#475569" stroke-width="1.5" marker-end="url(#arrCommit)"/>
+
+        <!-- Step 2: Enter drop zone -->
+        <g transform="translate(170, 60)">
+          <rect x="0" y="0" width="120" height="70" rx="8" fill="#fffbeb" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <text x="60" y="22" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#92400e">2. Entra na drop zone</text>
+          <text x="60" y="42" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#b45309">acima das lacunas</text>
+          <text x="60" y="56" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#b45309">(não nas lacunas)</text>
+        </g>
+        <path d="M 290 95 L 318 95" stroke="#475569" stroke-width="1.5" marker-end="url(#arrCommit)"/>
+
+        <!-- Step 3: Pause -->
+        <g transform="translate(320, 60)">
+          <rect x="0" y="0" width="120" height="70" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+          <text x="60" y="22" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#92400e">3. Pausa</text>
+          <text x="60" y="42" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#b45309">detecção breve</text>
+          <text x="60" y="56" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#b45309" font-style="italic">(timing aberto p/ UI)</text>
+        </g>
+        <path d="M 440 95 L 468 95" stroke="#475569" stroke-width="1.5" marker-end="url(#arrCommit)"/>
+
+        <!-- Step 4: Highlight -->
+        <g transform="translate(470, 60)">
+          <rect x="0" y="0" width="120" height="70" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+          <text x="60" y="22" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#92400e">4. Highlight</text>
+          <text x="60" y="42" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#b45309">drop zone confirma</text>
+          <text x="60" y="56" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#b45309">visualmente a intenção</text>
+        </g>
+        <path d="M 590 95 L 618 95" stroke="#475569" stroke-width="1.5" marker-end="url(#arrCommit)"/>
+
+        <!-- Step 5: Release -->
+        <g transform="translate(620, 60)">
+          <rect x="0" y="0" width="80" height="70" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+          <text x="40" y="22" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#14532d">5. Solta</text>
+          <text x="40" y="42" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#166534">= commit</text>
+          <text x="40" y="56" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#166534">confirmado</text>
+        </g>
+
+        <!-- Cancel paths -->
+        <text x="360" y="170" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#991b1b" letter-spacing="1">CAMINHOS DE CANCELAMENTO</text>
+
+        <!-- Cancel 1: drag back out -->
+        <g transform="translate(60, 190)">
+          <rect x="0" y="0" width="280" height="70" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="140" y="22" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#7f1d1d">A. Arrasta para fora</text>
+          <text x="140" y="42" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#991b1b">Move drag para fora da drop zone</text>
+          <text x="140" y="56" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#991b1b" font-style="italic">antes da pausa terminar → cancela</text>
+        </g>
+
+        <!-- Cancel 2: release outside -->
+        <g transform="translate(380, 190)">
+          <rect x="0" y="0" width="280" height="70" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="140" y="22" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#7f1d1d">B. Solta fora da drop zone</text>
+          <text x="140" y="42" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#991b1b">Drop fora (board ou nenhuma área)</text>
+          <text x="140" y="56" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#991b1b" font-style="italic">→ snap-back, sem penalidade</text>
+        </g>
+
+        <!-- Cancel arrows from step 2-4 to cancel paths -->
+        <path d="M 230 130 Q 230 160 200 190" stroke="#dc2626" stroke-width="1" stroke-dasharray="3 3" fill="none" marker-end="url(#arrCancel)"/>
+        <path d="M 380 130 Q 380 160 520 190" stroke="#dc2626" stroke-width="1" stroke-dasharray="3 3" fill="none" marker-end="url(#arrCancel)"/>
+
+        <!-- Bottom: outcome of commit -->
+        <text x="360" y="298" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="12" font-weight="700" fill="#0f172a" letter-spacing="1">AO CONFIRMAR (solta na drop zone com highlight ativo)</text>
+
+        <g transform="translate(140, 310)">
+          <rect x="0" y="0" width="200" height="40" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+          <text x="100" y="20" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#14532d">Letra correta</text>
+          <text x="100" y="34" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#166534">preenche todas as ocorrências</text>
+        </g>
+        <g transform="translate(380, 310)">
+          <rect x="0" y="0" width="200" height="40" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="100" y="20" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="700" fill="#7f1d1d">Letra errada</text>
+          <text x="100" y="34" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10" fill="#991b1b">−1 tentativa, sem revelar</text>
+        </g>
+      </svg>
+      <div class="figure-caption">Figura 7 — Gesto de commit: 5 etapas (drag → entra drop zone → pausa → highlight → solta). Caminhos de cancelamento garantem proteção contra misdrag.</div>
+    </div>
+
+    <h3>Cancelamento</h3>
+    <p>Drag pode ser cancelado de três formas:</p>
+    <ul>
+      <li>Soltar sobre letra diferente (no board)</li>
+      <li>Soltar fora de qualquer zona ativa (board ou commit)</li>
+      <li>Mover o drag para fora da zona de drop antes da confirmação</li>
+    </ul>
+    <p>Em todos os casos: snap-back suave para a posição original. Sem penalidade, sem mudança de estado.</p>
+
+    <h3>Comportamentos especiais</h3>
+
+    <div class="ux-card">
+      <h3>Repetição de letras já tentadas (silent block)</h3>
+      <p>Se uma letra já foi cometida (correta ou errada), tentar comprometê-la novamente:</p>
+      <ul>
+        <li>A letra <strong>não recebe o highlight de confirmação</strong> ao entrar na zona de drop.</li>
+        <li>A confirmação não é possível — a letra "fica bloqueada" de encaixar na zona de drop.</li>
+        <li>O jogador não recebe penalidade adicional (não perde nova tentativa).</li>
+        <li>Sem mensagem de erro explícita — o silent block via no-highlight é o feedback.</li>
+      </ul>
+      <p>Essa decisão prioriza zen-feel sobre punição por desatenção.</p>
+    </div>
+
+    <div class="ux-card">
+      <h3>Comprimento da palavra</h3>
+      <p>As lacunas mostram o número de letras da palavra desde o início do nível. O jogador sabe imediatamente que está tentando uma palavra de 6 letras, por exemplo.</p>
+    </div>
+
+    <div class="ux-card">
+      <h3>Letras pré-reveladas</h3>
+      <p><strong>Nenhuma letra é pré-revelada em nenhum nível.</strong> O jogador sempre parte de lacunas vazias.</p>
+    </div>
+
+    <div class="ux-card">
+      <h3>Letras dentro das lacunas</h3>
+      <p>Lacunas são <strong>display passivo</strong>, não interativas. Não recebem drag, não acionam ações. Servem apenas para mostrar progresso (letras corretas reveladas) e estrutura (número de letras da palavra).</p>
+    </div>
+
+    <h3>Sinalização de dificuldade</h3>
+    <p>O jogador deve perceber claramente quando os parâmetros do jogo mudam.</p>
+
+    <h4>Crescimento do board (5x5 → 8x8)</h4>
+    <p>O aumento de grid é abrupto em níveis específicos. Quando ocorre, a transição deve ser visualmente notável — o jogador deve entender "agora o jogo tem mais espaço". Detalhe da transição animada fica para os sub-agentes de UI.</p>
+
+    <h4>Redução de tentativas (5 → 4 → 3)</h4>
+    <p>A transição entre breakpoints (1–5 → 6–10 → 11+) deve ser <strong>inequivocamente sinalizada</strong>:</p>
+    <ul>
+      <li>No início do nível em que o orçamento muda (ex: nível 6), uma comunicação visual clara informa: "agora você tem 4 tentativas".</li>
+      <li>O contador de tentativas reflete imediatamente o novo orçamento.</li>
+      <li>A intenção é tornar o momento memorável — o jogador sente "ops, ficou mais difícil".</li>
+    </ul>
+    <p>Forma exata da comunicação (tela intermediária, animação de contador, texto efêmero, etc.) fica em aberto para os sub-agentes de UI.</p>
+
+    <h3>Game Feel</h3>
+    <ul>
+      <li><strong>Estética geral:</strong> zen, minimalista, calma</li>
+      <li><strong>Som:</strong> nenhum por enquanto — apenas VFX</li>
+      <li><strong>Animações:</strong> suaves, sem screen-shake exagerado, sem celebrações excessivas</li>
+      <li><strong>Erro / perda de tentativa:</strong> feedback visual <strong>inequívoco</strong> (o jogador não pode confundir um erro com sucesso), mas dentro da paleta zen — não é hostil, é claro</li>
+      <li><strong>Vitória:</strong> celebração mínima — o próximo nível é a recompensa</li>
+    </ul>
+  </section>
+
+  <!-- ============== ONBOARDING ============== -->
+  <section id="onboarding">
+    <h2>8. Onboarding</h2>
+
+    <div class="ux-card">
+      <h3>Sequência forçada no nível 1</h3>
+      <p>O primeiro nível introduz mecânicas progressivamente:</p>
+      <ol>
+        <li>O jogo desbloqueia apenas a ação de <strong>merge</strong> inicialmente — o jogador é guiado a combinar letras antes de poder comprometer.</li>
+        <li>Após o primeiro merge bem-sucedido, o jogo desbloqueia a ação de <strong>commit</strong> — o jogador é guiado a arrastar uma letra produzida para a zona de drop e confirmar.</li>
+        <li>A partir do segundo nível, todas as ações estão disponíveis sem restrição.</li>
+      </ol>
+      <p>A escolha exata de pacing, micro-textos guia (se houver), e ritmo da sequência é decisão dos sub-agentes de UI sob a diretriz minimalista.</p>
+    </div>
+
+    <div class="ux-card">
+      <h3>Dica passiva (níveis 1–3)</h3>
+      <p>Se o jogador permanecer sem interagir por <strong>1 segundo</strong>:</p>
+      <ul>
+        <li>Duas letras iguais no board se aproximam levemente e retornam à posição original — animação sutil sugerindo combinação.</li>
+        <li>A dica passiva fica ativa nos <strong>3 primeiros níveis</strong>; a partir do nível 4 deixa de aparecer.</li>
+      </ul>
+      <div class="callout warn">
+        <div class="label">Edge case</div>
+        <p>Se não houver duas letras iguais no board no momento, a dica passiva simplesmente não dispara nessa rodada de espera. O trigger volta a operar quando duas letras iguais coexistirem no board.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== TELAS DE FIM DE RODADA ============== -->
+  <section id="telas">
+    <h2>9. Telas de Fim de Rodada</h2>
+
+    <div class="ux-card">
+      <h3>Tela de Vitória</h3>
+      <p>Exibida quando a palavra é completada.</p>
+      <p><strong>Conteúdo:</strong></p>
+      <ul>
+        <li>Indicação de vitória (mínima, zen)</li>
+        <li>Estatísticas da rodada:
+          <ul>
+            <li>Número de merges realizados</li>
+            <li>Número de tentativas gastas</li>
+          </ul>
+        </li>
+        <li><strong>Comparativo de melhor desempenho do jogador no mesmo nível</strong> — ex: <em>"Seu melhor: 8 merges, 1 tentativa"</em></li>
+        <li>Botão <strong>"Próximo"</strong> → carrega o próximo nível (com palavra randomizada)</li>
+      </ul>
+      <div class="callout">
+        <div class="label">Justificativa do comparativo</div>
+        <p>Registro local de bests não constitui meta-progressão mecânica (não gateia conteúdo, não altera o jogo); opera como transparência narrativa para que os números tenham peso. Coerente com os anti-pillars.</p>
+      </div>
+    </div>
+
+    <div class="ux-card">
+      <h3>Tela de Derrota</h3>
+      <p>Exibida quando o orçamento de tentativas se esgota.</p>
+      <p><strong>Conteúdo:</strong></p>
+      <ul>
+        <li>Indicação de derrota (mínima, zen — sem dramatização punitiva)</li>
+        <li>Revelação da palavra correta</li>
+        <li>Estatísticas da rodada (merges realizados, tentativas usadas)</li>
+        <li>Dois botões:
+          <ul>
+            <li><strong>"Começar do nível 1"</strong> → reinicia a progressão endless com nova palavra randomizada no nível 1</li>
+            <li><strong>"Refazer este nível"</strong> → mesmo nível, <strong>nova palavra randomizada</strong> (não a palavra que derrotou)</li>
+          </ul>
+        </li>
+      </ul>
+      <p>Refazer não permite re-tentar a palavra específica que derrotou — o jogador aprende com a revelação na tela de derrota, mas não pode farmar a mesma palavra.</p>
+    </div>
+  </section>
+
+  <!-- ============== MVP ============== -->
+  <section id="mvp">
+    <h2>10. MVP</h2>
+    <p>Escopo mínimo para validar o conceito completo:</p>
+    <table>
+      <thead>
+        <tr><th style="width: 32%;">Sistema</th><th>Descrição</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Banco de palavras</td><td>9 categorias (Animais, Cidades, Filmes, Séries, Atores/Atrizes, Corpo Humano, Animações, Personagens, Esportes), português, com schema agnóstico ao tema. Suporta termos multi-palavra (espaços pré-revelados).</td></tr>
+        <tr><td>Rubrica de dicas</td><td>Sistema de dicas com qualidade controlada pelo teste de ≥60% de nomeação cega.</td></tr>
+        <tr><td>Mecânica de forca</td><td>Lacunas, comprometimento de letra, orçamento de tentativas por breakpoint.</td></tr>
+        <tr><td>Merge Board System</td><td>Grid 5x5 → 8x8, drag-and-drop, duas regras de merge (iguais + adjacentes, com wrap Z↔A), cascata, refill por novas letras descendo do topo.</td></tr>
+        <tr><td>Letter Generation Rules</td><td>Regras de spawn e refill; paleta cíclica v2 (26 cores, glyph <code>#2E2418</code>, fundo <code>#F4ECE0</code>).</td></tr>
+        <tr><td>Letter Commitment Flow</td><td>Comprometer letra produzida contra a palavra (drag → drop zone → pausa → highlight → solta).</td></tr>
+        <tr><td>Difficulty Curve</td><td>Orçamento por breakpoint + complexidade da palavra + tamanho do board.</td></tr>
+        <tr><td>Feedback VFX</td><td>Animações de merge, acerto e erro (sem som).</td></tr>
+        <tr><td>Tela de vitória</td><td>Estatísticas da rodada + comparativo de melhor desempenho no nível.</td></tr>
+        <tr><td>Tela de derrota</td><td>Revela palavra + botões "Começar do nível 1" / "Refazer este nível".</td></tr>
+        <tr><td>Letter Status Display</td><td>Exibe estado de cada letra do alfabeto: não tentada / acertou / errou.</td></tr>
+        <tr><td>Onboarding mínimo</td><td>Sequência forçada no nível 1 (merge antes de commit) + dica passiva nos níveis 1–3.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ============== ROADMAP ============== -->
+  <section id="roadmap">
+    <h2>11. Roadmap (forward-looking)</h2>
+    <p>Decisões já sinalizadas mas fora do escopo imediato. Registradas para que a evolução futura não seja feita no improviso.</p>
+
+    <div class="roadmap-item">
+      <h3>Expansão de categorias <span class="roadmap-tag">pós-MVP</span></h3>
+      <p>
+        O MVP já lança com 9 categorias. Categorias adicionais futuras
+        (Comidas, Países, Música, Marcas, etc.) são triviais: o schema do
+        Banco de Palavras é agnóstico ao tema (campo <code>categoria</code>),
+        então adicionar/remover categoria é operação de dados, não de código
+        (ver <code>technical-preferences.md</code> → Expansibilidade
+        temática).
+      </p>
+    </div>
+
+    <div class="roadmap-item">
+      <h3>Dica como power-up (monetização) <span class="roadmap-tag">pós-MVP</span></h3>
+      <p>
+        No estado MVP, a dica é exposta por default em todos os níveis. No
+        estado futuro monetizado, o jogador inicia o nível vendo apenas a
+        categoria (ex: <em>"Categoria: Filmes"</em>) e o board de lacunas. A
+        dica em si vira power-up adquirível via Rewarded Video ou IAP.
+      </p>
+      <div class="callout warn">
+        <div class="label">Implicação para o Pillar 1</div>
+        <p>Quando essa transição ocorrer, o Pillar 1 ("Dedução antes da sorte") precisará de revisão. O design test atual (≥60% nomeação cega da dica) só faz sentido com a dica exposta. No estado sem dica, o que protege a dedução? Candidatos a investigar: cardinalidade pequena da categoria, dicas grátis em níveis iniciais como onboarding, sugestões visuais no board, ou letras pré-reveladas em níveis fáceis. Decisão a ser tomada quando o roadmap chegar a esse ponto.</p>
+      </div>
+    </div>
+
+    <div class="roadmap-item">
+      <h3>Power-ups de reshuffle <span class="roadmap-tag">pós-MVP</span></h3>
+      <p>
+        Para situações em que o board não está produzindo letras úteis, futuro
+        power-up de reshuffle (re-randomização do board) pode ser introduzido.
+        Mantido como ideia, fora do escopo MVP.
+      </p>
+    </div>
+  </section>
+
+  <footer class="doc-footer">
+    Game_Words — Game Concept + UX Flow · Documento de referência interna · Português (Brasil)
+  </footer>
+
+</div>
+</body>
+</html>

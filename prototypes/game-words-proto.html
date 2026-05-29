@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Game_Words — Protótipo</title>
+<style>
+  :root {
+    --bg-app: #F4ECE0;
+    --bg-surface: #FAF5EB;
+    --bg-panel: #EFE6D7;
+    --border-soft: #E0D3BE;
+    --text-primary: #2E2418;
+    --text-muted: #8A7F73;
+    --text-faint: #A89F92;
+    --glyph: #2E2418;
+    --drop-bg: #F5EEDF;
+    --drop-border: #C8B89D;
+    --drop-bg-hl: #D8E6CF;
+    --drop-border-hl: #88AE92;
+    --error-bg: #E8C9B7;
+    --error-border: #B97A6D;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; min-height: 100%;
+    background: var(--bg-app);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--text-primary);
+    overscroll-behavior: none;
+    user-select: none;
+  }
+  body { display: flex; justify-content: center; align-items: flex-start; }
+  .game-container {
+    width: 100%; max-width: 420px; min-height: 100vh;
+    background: var(--bg-surface);
+    padding: 22px 16px 20px;
+    display: flex; flex-direction: column; gap: 14px;
+    box-shadow: 0 0 40px rgba(46, 36, 24, 0.06);
+  }
+  .hud {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 4px; border-bottom: 1px solid var(--border-soft);
+  }
+  .level { font-size: 13px; color: var(--text-muted); font-weight: 500; letter-spacing: 0.5px; }
+  .category { font-size: 11px; color: var(--text-faint); margin-top: 2px; text-transform: uppercase; letter-spacing: 1px; }
+  .attempts { display: flex; gap: 5px; align-items: center; }
+  .attempts-label { font-size: 13px; color: var(--text-muted); margin-right: 4px; }
+  .attempt-dot {
+    width: 11px; height: 11px; border-radius: 50%;
+    background: #B97A6D;
+    transition: background 0.3s, transform 0.3s;
+  }
+  .attempt-dot.lost { background: var(--border-soft); transform: scale(0.85); }
+  .attempts.shake { animation: shake 0.4s; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  .clue {
+    background: var(--bg-panel);
+    padding: 10px 14px; border-radius: 10px;
+    font-size: 14px; line-height: 1.5;
+    color: var(--text-primary);
+  }
+  .clue-label {
+    display: block; font-size: 11px; color: var(--text-faint);
+    margin-bottom: 3px; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .word-display {
+    display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; padding: 6px 0;
+  }
+  .lacuna {
+    width: 28px; height: 36px;
+    border-bottom: 2px solid var(--text-muted);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 600;
+    color: var(--text-primary);
+  }
+  .lacuna.revealed {
+    border-bottom-color: #88AE92;
+    animation: reveal 0.4s ease-out;
+  }
+  .lacuna-gap { width: 10px; height: 36px; }
+  @keyframes reveal {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .drop-zone {
+    height: 56px;
+    border: 2px dashed var(--drop-border);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-faint);
+    font-size: 13px;
+    background: var(--drop-bg);
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .drop-zone.highlight {
+    background: var(--drop-bg-hl);
+    border-color: var(--drop-border-hl);
+    color: #5A6B53;
+    border-style: solid;
+  }
+  .drop-zone.error-flash { animation: errorFlash 0.5s; }
+  @keyframes errorFlash {
+    0%, 100% { background: var(--drop-bg); border-color: var(--drop-border); }
+    50% { background: var(--error-bg); border-color: var(--error-border); }
+  }
+  .board {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    padding: 8px;
+    background: var(--bg-panel);
+    border-radius: 14px;
+    touch-action: none;
+    overflow: hidden;
+  }
+  .tile {
+    aspect-ratio: 1;
+    background: var(--tile-bg, var(--bg-surface));
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 600;
+    color: var(--glyph);
+    box-shadow: 0 1px 2px rgba(46, 36, 24, 0.06);
+    cursor: grab;
+    touch-action: none;
+    will-change: transform, opacity;
+  }
+  .tile.dragging-source { opacity: 0.25; }
+  .tile.falling {
+    animation: fallIn var(--fall-dur, 180ms) cubic-bezier(0.45, 0, 0.55, 1) var(--fall-delay, 0ms) both;
+  }
+  .tile.spawning {
+    animation: spawnIn 220ms cubic-bezier(0.45, 0, 0.55, 1) var(--fall-delay, 0ms) both;
+  }
+  @keyframes fallIn {
+    from { transform: translateY(var(--fall-from, -100%)); }
+    to { transform: translateY(0); }
+  }
+  @keyframes spawnIn {
+    0%  { transform: translateY(var(--fall-from, -100%)); opacity: 0; }
+    41% { opacity: 1; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  .tile.merge-newborn {
+    animation: newbornFade 120ms ease-out, newbornSettle 140ms cubic-bezier(0.34, 1.2, 0.64, 1) 180ms both;
+  }
+  @keyframes newbornFade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes newbornSettle {
+    0%   { transform: scale(1); }
+    28%  { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+  .vfx-bloom, .vfx-ring {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+  .vfx-bloom {
+    filter: blur(12px);
+    animation: bloomImpact 180ms forwards;
+  }
+  @keyframes bloomImpact {
+    0%   { opacity: 0;    transform: translate(-50%, -50%) scale(0.8); }
+    44%  { opacity: 0.55; transform: translate(-50%, -50%) scale(1.15); }
+    100% { opacity: 0;    transform: translate(-50%, -50%) scale(1.6); }
+  }
+  .vfx-ring {
+    border: 1.5px solid;
+    background: transparent;
+    animation: ringImpact 180ms linear forwards;
+  }
+  @keyframes ringImpact {
+    0%   { opacity: 0.35; transform: translate(-50%, -50%) scale(0.9); }
+    100% { opacity: 0;    transform: translate(-50%, -50%) scale(1.8); }
+  }
+  .floating-tile {
+    position: fixed;
+    width: 56px; height: 56px;
+    background: var(--tile-bg, var(--bg-surface));
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 600;
+    color: var(--glyph);
+    box-shadow: 0 4px 16px rgba(46, 36, 24, 0.18);
+    pointer-events: none;
+    z-index: 1000;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+  .floating-tile.blocked { opacity: 0.5; }
+  .status-display {
+    display: grid; grid-template-columns: repeat(13, 1fr); gap: 3px;
+    padding: 8px; background: var(--bg-panel); border-radius: 10px;
+  }
+  .status-letter {
+    aspect-ratio: 1;
+    background: var(--bg-surface);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 600; color: var(--text-faint);
+    transition: all 0.3s;
+  }
+  .status-letter.correct { background: #88AE92; color: white; }
+  .status-letter.wrong { background: #B97A6D; color: white; }
+  .stats-bar {
+    display: flex; justify-content: space-around;
+    padding-top: 4px; font-size: 11px;
+    color: var(--text-faint);
+    border-top: 1px solid var(--border-soft);
+  }
+  .stat-value { font-weight: 600; color: var(--text-primary); }
+  .overlay {
+    position: fixed; inset: 0;
+    background: rgba(46, 36, 24, 0.55);
+    display: none; align-items: center; justify-content: center;
+    z-index: 2000; backdrop-filter: blur(4px);
+  }
+  .overlay.show { display: flex; animation: fadeIn 0.3s; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .endgame-card {
+    background: var(--bg-surface);
+    border-radius: 16px;
+    padding: 28px 26px;
+    width: 86%; max-width: 340px;
+    text-align: center;
+  }
+  .endgame-title { font-size: 22px; font-weight: 600; margin-bottom: 6px; color: var(--text-primary); }
+  .endgame-title.win { color: #5A6B53; }
+  .endgame-title.lose { color: #8A6347; }
+  .endgame-word { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; letter-spacing: 1px; }
+  .endgame-word b { color: var(--text-primary); font-weight: 600; letter-spacing: 2px; }
+  .endgame-stats {
+    background: var(--bg-panel); border-radius: 10px;
+    padding: 14px; margin-bottom: 20px;
+    font-size: 13px; color: var(--text-primary); line-height: 1.7;
+  }
+  .endgame-actions { display: flex; flex-direction: column; gap: 8px; }
+  .btn {
+    background: #88AE92; color: white;
+    border: none; padding: 13px;
+    border-radius: 10px;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+    transition: background 0.2s;
+  }
+  .btn:active { background: #6F9579; }
+  .btn.secondary {
+    background: transparent; color: var(--text-muted);
+    border: 1px solid var(--drop-border);
+  }
+  .btn.secondary:active { background: var(--bg-panel); }
+  .proto-banner {
+    position: fixed; top: 0; left: 0; right: 0;
+    background: var(--text-primary); color: var(--bg-app);
+    padding: 4px 12px; font-size: 10px;
+    text-align: center; z-index: 3000; letter-spacing: 0.5px;
+  }
+  .proto-banner b { color: #C9B292; }
+  .game-container { margin-top: 22px; }
+  .info-toggle {
+    background: transparent; border: 1px solid var(--drop-border);
+    color: var(--text-muted);
+    width: 22px; height: 22px; border-radius: 50%;
+    font-size: 11px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .info-panel {
+    display: none;
+    background: var(--bg-panel); border-radius: 10px;
+    padding: 12px 14px; font-size: 12px;
+    color: var(--text-primary); line-height: 1.5;
+  }
+  .info-panel.show { display: block; }
+  .info-panel h4 { font-size: 12px; margin-bottom: 4px; color: var(--text-primary); }
+  .info-panel ul { margin: 4px 0 8px 18px; }
+  .info-panel li { margin-bottom: 2px; }
+</style>
+</head>
+<body>
+<div class="proto-banner"><b>PROTÓTIPO</b> · Game_Words · Iteração 4 (merge dupla: iguais + adjacentes)</div>
+
+<div class="game-container">
+  <div class="hud">
+    <div>
+      <div class="level" id="level">Nível 1</div>
+      <div class="category" id="categoryLabel"></div>
+    </div>
+    <div class="attempts" id="attempts">
+      <span class="attempts-label">Tentativas</span>
+      <div class="attempt-dot"></div><div class="attempt-dot"></div><div class="attempt-dot"></div><div class="attempt-dot"></div><div class="attempt-dot"></div>
+    </div>
+    <button class="info-toggle" id="infoToggle">?</button>
+  </div>
+
+  <div class="info-panel" id="infoPanel">
+    <h4>Como jogar</h4>
+    <ul>
+      <li><b>Letras iguais</b> mergeiam na próxima do alfabeto: A+A=B, Z+Z=A (wrap)</li>
+      <li><b>Letras adjacentes</b> mergeiam com direção: A+B=C (forward), B+A=Z (backward, wrap)</li>
+      <li>Cores próximas na paleta = letras adjacentes no alfabeto — use isso para identificar adjacências mergeáveis</li>
+      <li>Arraste uma letra sobre a <b>zona de drop</b> para tentar contra a palavra</li>
+      <li>Solte na zona com <b>highlight verde</b> = confirma tentativa</li>
+      <li>Letra correta = preenche lacunas. Letra errada = perde 1 tentativa</li>
+      <li>Letras já tentadas não recebem highlight (silent block)</li>
+    </ul>
+    <h4>Notas do protótipo</h4>
+    <ul>
+      <li>Iteração 4: regra dupla (iguais + adjacentes com wrap), paleta cíclica, banco em 9 categorias</li>
+      <li>Não implementado: onboarding forçado, dica passiva 1s, breakpoints 5→4→3, board 8x8, comparativo de best</li>
+      <li>Assumption: letra comprometida (certa/errada) é consumida do board</li>
+    </ul>
+  </div>
+
+  <div class="clue"><span class="clue-label">Dica</span><span id="clueText">—</span></div>
+  <div class="word-display" id="wordDisplay"></div>
+  <div class="drop-zone" id="dropZone">arraste uma letra aqui para tentar</div>
+  <div class="board" id="board"></div>
+  <div class="status-display" id="statusDisplay"></div>
+  <div class="stats-bar">
+    <div>Merges: <span class="stat-value" id="mergeCount">0</span></div>
+    <div>Tentativas usadas: <span class="stat-value" id="attemptsUsed">0</span></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="endgame-card">
+    <div class="endgame-title" id="endgameTitle">—</div>
+    <div class="endgame-word" id="endgameWord"></div>
+    <div class="endgame-stats" id="endgameStats"></div>
+    <div class="endgame-actions" id="endgameActions"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ============================================================
+   LAYER 0 — Config & Content
+   ============================================================ */
+const CONFIG = {
+  BOARD_COLS: 5,
+  BOARD_ROWS: 5,
+  MAX_ATTEMPTS: 5,
+  PAUSE_MS: 380,
+  MERGE_PHASE1_MS: 180,
+  MERGE_PHASE2_MS: 140,
+  FALL_DUR_PER_CELL: 180,
+  FALL_STAGGER: 35,
+  SPAWN_DUR: 220,
+  CASCADE_START_DELAY: 320,
+};
+
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const ALPHABET_LEN = 26;
+
+// Paleta v2 — closed-loop, adjacent letters have adjacent colors (cyclical, Z↔A).
+const LETTER_COLORS = {
+  A: '#EAD9A8', B: '#E6CA9A', C: '#E2B98D', D: '#DCA787', E: '#D29586',
+  F: '#C68588', G: '#BC7A92', H: '#B47A9F', I: '#AC7FAA', J: '#A187AF',
+  K: '#928FB3', L: '#8597B6', M: '#7DA1B7', N: '#7CAEB5', O: '#82B6AB',
+  P: '#86B89E', Q: '#8DB893', R: '#98B98D', S: '#A6B989', T: '#B4B889',
+  U: '#C0B68A', V: '#CBB48C', W: '#D2B08D', X: '#DBB295', Y: '#E2BAA1',
+  Z: '#E7C9A7',
+};
+
+const WORD_BANK = [
+  // Animais
+  { word: "GATO", clue: "Animal domestico que ronrona", categoria: "Animais" },
+  { word: "URSO", clue: "Mamifero peludo que hiberna no inverno", categoria: "Animais" },
+  { word: "LOBO", clue: "Canino selvagem que uiva para a lua", categoria: "Animais" },
+  { word: "COBRA", clue: "Reptil sem patas que rasteja", categoria: "Animais" },
+  { word: "TIGRE", clue: "Felino grande, listrado de laranja e preto", categoria: "Animais" },
+  { word: "ZEBRA", clue: "Equino africano com listras brancas e pretas", categoria: "Animais" },
+  { word: "BALEIA", clue: "Maior mamifero dos oceanos", categoria: "Animais" },
+  { word: "GIRAFA", clue: "Mamifero africano de pescoco muito longo", categoria: "Animais" },
+
+  // Cidades do Mundo
+  { word: "PARIS", clue: "Capital francesa, conhecida pela Torre Eiffel", categoria: "Cidades" },
+  { word: "LONDRES", clue: "Capital britanica com Big Ben e Tamisa", categoria: "Cidades" },
+  { word: "TOQUIO", clue: "Capital do Japao, maior metropole do mundo", categoria: "Cidades" },
+  { word: "ROMA", clue: "Capital italiana, antiga capital de um imperio", categoria: "Cidades" },
+  { word: "CAIRO", clue: "Capital do Egito, proxima das piramides", categoria: "Cidades" },
+  { word: "DUBAI", clue: "Cidade arabe famosa por arranha-ceus e luxo", categoria: "Cidades" },
+  { word: "LISBOA", clue: "Capital de Portugal, banhada pelo Tejo", categoria: "Cidades" },
+  { word: "BERLIM", clue: "Capital alema, dividida no seculo XX por um muro", categoria: "Cidades" },
+
+  // Filmes
+  { word: "TITANIC", clue: "Filme de 1997 sobre um naufragio famoso", categoria: "Filmes" },
+  { word: "MATRIX", clue: "Ficcao cientifica sobre realidade simulada", categoria: "Filmes" },
+  { word: "AVATAR", clue: "Filme de Cameron sobre alienigenas azuis em Pandora", categoria: "Filmes" },
+  { word: "GLADIADOR", clue: "Filme de Ridley Scott com Russell Crowe na arena romana", categoria: "Filmes" },
+  { word: "JOKER", clue: "Filme de 2019 sobre o vilao do Batman", categoria: "Filmes" },
+  { word: "PSICOSE", clue: "Classico de Hitchcock com cena no chuveiro", categoria: "Filmes" },
+
+  // Séries
+  { word: "LOST", clue: "Serie de sobreviventes de acidente aereo em ilha misteriosa", categoria: "Series" },
+  { word: "FRIENDS", clue: "Sitcom americana sobre seis amigos em Nova York", categoria: "Series" },
+  { word: "SHERLOCK", clue: "Serie britanica sobre o detetive de Baker Street", categoria: "Series" },
+  { word: "DEXTER", clue: "Perito da policia que e tambem serial killer", categoria: "Series" },
+  { word: "VIKINGS", clue: "Guerreiros nordicos liderados por Ragnar", categoria: "Series" },
+
+  // Atores/Atrizes (multi-word entries — espaços auto-revelados)
+  { word: "TOM HANKS", clue: "Ator de Forrest Gump e Cast Away", categoria: "Atores" },
+  { word: "BRAD PITT", clue: "Ator de Clube da Luta e Era uma Vez em Hollywood", categoria: "Atores" },
+  { word: "MERYL STREEP", clue: "Atriz com mais indicacoes ao Oscar da historia", categoria: "Atores" },
+  { word: "AL PACINO", clue: "Ator do Poderoso Chefao e Scarface", categoria: "Atores" },
+  { word: "NICOLE KIDMAN", clue: "Atriz australiana de Moulin Rouge e Os Outros", categoria: "Atores" },
+
+  // Partes do Corpo Humano
+  { word: "CABECA", clue: "Parte do corpo onde fica o cerebro", categoria: "Corpo" },
+  { word: "BRACO", clue: "Membro superior do corpo, entre ombro e mao", categoria: "Corpo" },
+  { word: "JOELHO", clue: "Articulacao entre coxa e canela", categoria: "Corpo" },
+  { word: "CORACAO", clue: "Orgao que bombeia sangue pelo corpo", categoria: "Corpo" },
+  { word: "PULMAO", clue: "Orgao responsavel pela respiracao", categoria: "Corpo" },
+  { word: "FIGADO", clue: "Orgao que filtra toxinas, fica do lado direito", categoria: "Corpo" },
+
+  // Personagens de Animações (ocidentais + orientais)
+  { word: "SHREK", clue: "Ogro verde de animacao da DreamWorks", categoria: "Animacoes" },
+  { word: "SIMBA", clue: "Leao protagonista de O Rei Leao", categoria: "Animacoes" },
+  { word: "ELSA", clue: "Princesa congelante de Frozen", categoria: "Animacoes" },
+  { word: "NARUTO", clue: "Ninja loiro com sonho de virar Hokage", categoria: "Animacoes" },
+  { word: "GOKU", clue: "Saiyajin protagonista de Dragon Ball", categoria: "Animacoes" },
+  { word: "PIKACHU", clue: "Pokemon amarelo eletrico, parceiro de Ash", categoria: "Animacoes" },
+  { word: "TOTORO", clue: "Criatura gigante e fofa do Studio Ghibli", categoria: "Animacoes" },
+
+  // Personagens de Filmes/Séries
+  { word: "HARRY POTTER", clue: "Bruxo com cicatriz em forma de raio na testa", categoria: "Personagens" },
+  { word: "JAMES BOND", clue: "Agente secreto britanico de codigo 007", categoria: "Personagens" },
+  { word: "INDIANA JONES", clue: "Arqueologo aventureiro de chapeu e chicote", categoria: "Personagens" },
+  { word: "FRODO", clue: "Hobbit que carregou o Um Anel ate a Montanha da Perdicao", categoria: "Personagens" },
+  { word: "NEO", clue: "Eleito de Matrix, escolhe a pilula vermelha", categoria: "Personagens" },
+
+  // Esportes
+  { word: "FUTEBOL", clue: "Esporte mais popular do mundo, jogado com os pes", categoria: "Esportes" },
+  { word: "BASQUETE", clue: "Esporte de cestas, popularizado nos EUA", categoria: "Esportes" },
+  { word: "VOLEI", clue: "Esporte de rede com seis jogadores em cada lado", categoria: "Esportes" },
+  { word: "TENIS", clue: "Esporte de raquete com bolinha amarela", categoria: "Esportes" },
+  { word: "NATACAO", clue: "Esporte praticado em piscina, varios estilos", categoria: "Esportes" },
+  { word: "SURFE", clue: "Esporte praticado com prancha sobre ondas do mar", categoria: "Esportes" },
+];
+
+const SPAWN_POOL = "AAAAEEEEIIIIOOOOUUBBCCCDDFFGGHHJJKKLLMMNNPPRRSSTTUVWXYZ";
+
+/* ============================================================
+   LAYER 1 — State
+   ============================================================ */
+const State = {
+  data: null,
+  init() {
+    this.data = {
+      word: "", clue: "", categoria: "",
+      revealed: new Set(),
+      tried: new Map(),
+      board: [],
+      animHints: [],
+      attempts: CONFIG.MAX_ATTEMPTS,
+      maxAttempts: CONFIG.MAX_ATTEMPTS,
+      merges: 0,
+      attemptsUsed: 0,
+      gameOver: false,
+      inputLocked: false,
+    };
+  },
+  setBoard(arr) { this.data.board = arr; },
+  setCell(idx, letter) { this.data.board[idx] = letter; },
+  clearCell(idx) { this.data.board[idx] = null; },
+  setAnimHints(hints) { this.data.animHints = hints; },
+  recordMerge() { this.data.merges++; },
+  recordCorrect(letter) {
+    this.data.tried.set(letter, 'correct');
+    for (let i = 0; i < this.data.word.length; i++) {
+      if (this.data.word[i] === letter) this.data.revealed.add(i);
+    }
+  },
+  recordWrong(letter) {
+    this.data.tried.set(letter, 'wrong');
+    this.data.attempts--;
+    this.data.attemptsUsed++;
+  },
+  lockInput() { this.data.inputLocked = true; },
+  unlockInput() { this.data.inputLocked = false; },
+  isWin() { return this.data.revealed.size === this.data.word.length; },
+  isLose() { return this.data.attempts <= 0; },
+};
+
+/* ============================================================
+   LAYER 2 — Rules (pure)
+   ============================================================ */
+const Rules = {
+  randomLetter() {
+    return SPAWN_POOL[Math.floor(Math.random() * SPAWN_POOL.length)];
+  },
+  nextLetter(l) {
+    return ALPHABET[(ALPHABET.indexOf(l) + 1) % ALPHABET_LEN];
+  },
+  prevLetter(l) {
+    return ALPHABET[(ALPHABET.indexOf(l) + ALPHABET_LEN - 1) % ALPHABET_LEN];
+  },
+  // Merge rules (both active simultaneously, all wrap Z↔A):
+  //   1. Same letters    → result = source.next         (e.g., A+A=B, Z+Z=A)
+  //   2. Adjacent letters → result extends chain direction:
+  //        forward  (target = source.next) → result = target.next  (A+B=C)
+  //        backward (target = source.prev) → result = target.prev  (B+A=Z, A+Z=Y)
+  canMerge(source, target) {
+    if (!source || !target) return false;
+    if (source === target) return true;
+    return target === Rules.nextLetter(source) || target === Rules.prevLetter(source);
+  },
+  mergeResult(source, target) {
+    if (source === target) return Rules.nextLetter(source);
+    if (target === Rules.nextLetter(source)) return Rules.nextLetter(target);
+    if (target === Rules.prevLetter(source)) return Rules.prevLetter(target);
+    return null;
+  },
+  canCommit(letter, tried) {
+    return letter && !tried.has(letter);
+  },
+  isLetterCorrect(letter, word) {
+    return word.includes(letter);
+  },
+  cascade(board) {
+    const cols = CONFIG.BOARD_COLS, rows = CONFIG.BOARD_ROWS;
+    const newBoard = board.slice();
+    const hints = [];
+    for (let col = 0; col < cols; col++) {
+      const colIdx = [];
+      for (let r = 0; r < rows; r++) colIdx.push(r * cols + col);
+      const letters = colIdx.map(i => board[i]).filter(l => l !== null && l !== undefined);
+      const gapCount = rows - letters.length;
+      const newCol = [];
+      for (let i = 0; i < gapCount; i++) newCol.push(Rules.randomLetter());
+      newCol.push(...letters);
+
+      const changed = [];
+      for (let r = 0; r < rows; r++) {
+        const idx = colIdx[r];
+        if (board[idx] !== newCol[r]) changed.push(r);
+        newBoard[idx] = newCol[r];
+      }
+      if (changed.length === 0) continue;
+      changed.sort((a, b) => b - a); // bottom-most first (smallest fall distance starts)
+      changed.forEach((r, order) => {
+        const idx = colIdx[r];
+        const isSpawn = r < gapCount;
+        const fallFromRows = isSpawn ? 1 : gapCount;
+        hints.push({ idx, fallFromRows, columnOrder: order, isSpawn });
+      });
+    }
+    return { newBoard, hints };
+  },
+};
+
+/* ============================================================
+   LAYER 3 — Render
+   ============================================================ */
+const Render = {
+  all() {
+    document.getElementById('clueText').textContent = State.data.clue;
+    document.getElementById('categoryLabel').textContent = State.data.categoria || '';
+    Render.lacunas();
+    Render.board();
+    Render.statusDisplay();
+    Render.attempts();
+    Render.stats();
+  },
+  lacunas() {
+    const el = document.getElementById('wordDisplay');
+    el.innerHTML = '';
+    const w = State.data.word;
+    for (let i = 0; i < w.length; i++) {
+      const ch = w[i];
+      if (ch === ' ') {
+        const gap = document.createElement('span');
+        gap.className = 'lacuna-gap';
+        el.appendChild(gap);
+        continue;
+      }
+      const span = document.createElement('span');
+      span.className = 'lacuna';
+      if (State.data.revealed.has(i)) {
+        span.textContent = ch;
+        span.classList.add('revealed');
+      }
+      el.appendChild(span);
+    }
+  },
+  board() {
+    const board = document.getElementById('board');
+    board.innerHTML = '';
+    const hintMap = new Map((State.data.animHints || []).map(h => [h.idx, h]));
+    State.data.board.forEach((letter, idx) => {
+      const tile = document.createElement('div');
+      tile.className = 'tile';
+      tile.dataset.index = idx;
+      if (letter) {
+        tile.textContent = letter;
+        tile.style.setProperty('--tile-bg', LETTER_COLORS[letter]);
+        tile.addEventListener('pointerdown', Input.onPointerDown);
+      }
+      const hint = hintMap.get(idx);
+      if (hint) {
+        tile.style.setProperty('--fall-from', `${-hint.fallFromRows * 100}%`);
+        tile.style.setProperty('--fall-delay', `${hint.columnOrder * CONFIG.FALL_STAGGER}ms`);
+        if (hint.isSpawn) {
+          tile.classList.add('spawning');
+        } else {
+          tile.style.setProperty('--fall-dur', `${hint.fallFromRows * CONFIG.FALL_DUR_PER_CELL}ms`);
+          tile.classList.add('falling');
+        }
+      }
+      board.appendChild(tile);
+    });
+    State.setAnimHints([]);
+  },
+  paintNewborn(idx) {
+    const tile = document.querySelector(`.tile[data-index="${idx}"]`);
+    if (tile) tile.classList.add('merge-newborn');
+  },
+  statusDisplay() {
+    const el = document.getElementById('statusDisplay');
+    el.innerHTML = '';
+    for (let c = 65; c <= 90; c++) {
+      const letter = String.fromCharCode(c);
+      const div = document.createElement('div');
+      div.className = 'status-letter';
+      div.textContent = letter;
+      const tr = State.data.tried.get(letter);
+      if (tr === 'correct') div.classList.add('correct');
+      if (tr === 'wrong') div.classList.add('wrong');
+      el.appendChild(div);
+    }
+  },
+  attempts() {
+    const dots = document.querySelectorAll('.attempt-dot');
+    dots.forEach((dot, i) => dot.classList.toggle('lost', i >= State.data.attempts));
+  },
+  stats() {
+    document.getElementById('mergeCount').textContent = State.data.merges;
+    document.getElementById('attemptsUsed').textContent = State.data.attemptsUsed;
+  },
+  flashError() {
+    const attemptsEl = document.getElementById('attempts');
+    attemptsEl.classList.add('shake');
+    setTimeout(() => attemptsEl.classList.remove('shake'), 400);
+    const dz = document.getElementById('dropZone');
+    dz.classList.add('error-flash');
+    setTimeout(() => dz.classList.remove('error-flash'), 500);
+  },
+};
+
+/* ============================================================
+   LAYER 4 — Animation (transient VFX)
+   ============================================================ */
+const Animation = {
+  mergeBurst(targetIdx, newLetter) {
+    const tile = document.querySelector(`.tile[data-index="${targetIdx}"]`);
+    if (!tile) return;
+    const board = document.getElementById('board');
+    const boardRect = board.getBoundingClientRect();
+    const tileRect = tile.getBoundingClientRect();
+    const cx = tileRect.left - boardRect.left + tileRect.width / 2;
+    const cy = tileRect.top - boardRect.top + tileRect.height / 2;
+    const color = LETTER_COLORS[newLetter] || '#D9B79A';
+    const diameter = tileRect.width;
+
+    const bloom = document.createElement('div');
+    bloom.className = 'vfx-bloom';
+    bloom.style.left = cx + 'px';
+    bloom.style.top = cy + 'px';
+    bloom.style.width = diameter + 'px';
+    bloom.style.height = diameter + 'px';
+    bloom.style.background = color;
+    board.appendChild(bloom);
+
+    const ring = document.createElement('div');
+    ring.className = 'vfx-ring';
+    ring.style.left = cx + 'px';
+    ring.style.top = cy + 'px';
+    ring.style.width = diameter + 'px';
+    ring.style.height = diameter + 'px';
+    ring.style.borderColor = color;
+    board.appendChild(ring);
+
+    setTimeout(() => { bloom.remove(); ring.remove(); }, CONFIG.MERGE_PHASE1_MS + 40);
+  },
+};
+
+/* ============================================================
+   LAYER 5 — Input (Pointer Events)
+   ============================================================ */
+const Input = {
+  drag: {
+    active: false,
+    letter: null,
+    sourceIndex: -1,
+    floating: null,
+    overDropZone: false,
+    highlightTimer: null,
+    highlighted: false,
+    pointerId: null,
+  },
+  onPointerDown(e) {
+    if (State.data.gameOver || State.data.inputLocked) return;
+    const tile = e.currentTarget;
+    const idx = parseInt(tile.dataset.index);
+    const letter = State.data.board[idx];
+    if (!letter) return;
+    e.preventDefault();
+    const d = Input.drag;
+    d.active = true;
+    d.letter = letter;
+    d.sourceIndex = idx;
+    d.pointerId = e.pointerId;
+    tile.classList.add('dragging-source');
+
+    d.floating = document.createElement('div');
+    d.floating.className = 'floating-tile';
+    d.floating.textContent = letter;
+    d.floating.style.setProperty('--tile-bg', LETTER_COLORS[letter]);
+    d.floating.style.background = LETTER_COLORS[letter];
+    if (State.data.tried.has(letter)) d.floating.classList.add('blocked');
+    document.body.appendChild(d.floating);
+    Input._moveFloating(e.clientX, e.clientY);
+
+    document.addEventListener('pointermove', Input.onPointerMove);
+    document.addEventListener('pointerup', Input.onPointerUp);
+    document.addEventListener('pointercancel', Input.onPointerUp);
+  },
+  _moveFloating(x, y) {
+    const f = Input.drag.floating;
+    if (!f) return;
+    f.style.left = x + 'px';
+    f.style.top = y + 'px';
+  },
+  onPointerMove(e) {
+    const d = Input.drag;
+    if (!d.active) return;
+    e.preventDefault();
+    Input._moveFloating(e.clientX, e.clientY);
+
+    const elemUnder = document.elementFromPoint(e.clientX, e.clientY);
+    const dz = document.getElementById('dropZone');
+    const isOverDrop = elemUnder && (elemUnder === dz || dz.contains(elemUnder));
+
+    if (isOverDrop !== d.overDropZone) {
+      d.overDropZone = isOverDrop;
+      if (isOverDrop) {
+        if (Rules.canCommit(d.letter, State.data.tried)) {
+          d.highlightTimer = setTimeout(() => {
+            d.highlighted = true;
+            dz.classList.add('highlight');
+          }, CONFIG.PAUSE_MS);
+        }
+      } else {
+        if (d.highlightTimer) { clearTimeout(d.highlightTimer); d.highlightTimer = null; }
+        if (d.highlighted) { d.highlighted = false; dz.classList.remove('highlight'); }
+      }
+    }
+  },
+  onPointerUp(e) {
+    const d = Input.drag;
+    if (!d.active) return;
+    e.preventDefault();
+
+    const elemUnder = document.elementFromPoint(e.clientX, e.clientY);
+    const dz = document.getElementById('dropZone');
+    const isOverDrop = elemUnder && (elemUnder === dz || dz.contains(elemUnder));
+
+    let action = 'cancel', targetIndex = -1;
+    if (d.highlighted && isOverDrop) {
+      action = 'commit';
+    } else {
+      const targetTile = elemUnder ? elemUnder.closest('.tile') : null;
+      if (targetTile) {
+        const tIdx = parseInt(targetTile.dataset.index);
+        // canMerge(source, target) — order matters for adjacency direction
+        if (tIdx !== d.sourceIndex && Rules.canMerge(d.letter, State.data.board[tIdx])) {
+          action = 'merge';
+          targetIndex = tIdx;
+        }
+      }
+    }
+
+    // Capture before cleanup wipes drag state — handlers below depend on these values.
+    const finalLetter = d.letter;
+    const finalSource = d.sourceIndex;
+    Input.cleanupDrag();
+
+    if (action === 'merge') Game.performMerge(finalSource, targetIndex);
+    else if (action === 'commit') Game.performCommit(finalLetter, finalSource);
+  },
+  cleanupDrag() {
+    const d = Input.drag;
+    if (d.highlightTimer) { clearTimeout(d.highlightTimer); d.highlightTimer = null; }
+    if (d.highlighted) {
+      document.getElementById('dropZone').classList.remove('highlight');
+      d.highlighted = false;
+    }
+    d.overDropZone = false;
+    if (d.floating) { d.floating.remove(); d.floating = null; }
+    document.querySelectorAll('.tile.dragging-source').forEach(t => t.classList.remove('dragging-source'));
+    document.removeEventListener('pointermove', Input.onPointerMove);
+    document.removeEventListener('pointerup', Input.onPointerUp);
+    document.removeEventListener('pointercancel', Input.onPointerUp);
+    d.active = false;
+    d.letter = null;
+    d.sourceIndex = -1;
+    d.pointerId = null;
+  },
+};
+
+/* ============================================================
+   LAYER 6 — Game (orchestration)
+   ============================================================ */
+const Game = {
+  newGame() {
+    State.init();
+    const pick = WORD_BANK[Math.floor(Math.random() * WORD_BANK.length)];
+    State.data.word = pick.word;
+    State.data.clue = pick.clue;
+    State.data.categoria = pick.categoria || '';
+    // Multi-word entries: spaces are pre-revealed (they're not playable letters)
+    for (let i = 0; i < pick.word.length; i++) {
+      if (pick.word[i] === ' ') State.data.revealed.add(i);
+    }
+    const initialBoard = Array.from({ length: CONFIG.BOARD_COLS * CONFIG.BOARD_ROWS }, () => Rules.randomLetter());
+    State.setBoard(initialBoard);
+    Game._hideOverlay();
+    Render.all();
+  },
+  performMerge(sourceIdx, targetIdx) {
+    const source = State.data.board[sourceIdx];
+    const target = State.data.board[targetIdx];
+    const result = Rules.mergeResult(source, target);
+    if (!result) return;
+    State.lockInput();
+    State.clearCell(sourceIdx);
+    State.setCell(targetIdx, result);
+    State.recordMerge();
+    Render.all();
+    Animation.mergeBurst(targetIdx, result);
+    Render.paintNewborn(targetIdx);
+    setTimeout(() => State.unlockInput(), CONFIG.MERGE_PHASE1_MS);
+    setTimeout(() => Game._cascadeAndRender(), CONFIG.CASCADE_START_DELAY);
+  },
+  performCommit(letter, sourceIdx) {
+    if (!Rules.canCommit(letter, State.data.tried)) return;
+    State.lockInput();
+    const correct = Rules.isLetterCorrect(letter, State.data.word);
+    if (correct) {
+      State.recordCorrect(letter);
+    } else {
+      State.recordWrong(letter);
+      Render.flashError();
+    }
+    State.clearCell(sourceIdx);
+    Render.all();
+    setTimeout(() => {
+      Game._cascadeAndRender();
+      State.unlockInput();
+      if (State.isWin()) {
+        State.data.gameOver = true;
+        setTimeout(() => Game._showEndgame('win'), 500);
+      } else if (State.isLose()) {
+        State.data.gameOver = true;
+        setTimeout(() => Game._showEndgame('lose'), 500);
+      }
+    }, 200);
+  },
+  _cascadeAndRender() {
+    const { newBoard, hints } = Rules.cascade(State.data.board);
+    State.setBoard(newBoard);
+    State.setAnimHints(hints);
+    Render.all();
+  },
+  _showEndgame(result) {
+    const title = document.getElementById('endgameTitle');
+    const wordEl = document.getElementById('endgameWord');
+    const statsEl = document.getElementById('endgameStats');
+    const actionsEl = document.getElementById('endgameActions');
+    title.textContent = result === 'win' ? 'Você venceu' : 'Não foi dessa vez';
+    title.className = 'endgame-title ' + result;
+    wordEl.innerHTML = result === 'lose' ? `A palavra era <b>${State.data.word}</b>` : `<b>${State.data.word}</b>`;
+    statsEl.innerHTML = `
+      <div>Merges realizados: <b>${State.data.merges}</b></div>
+      <div>Tentativas usadas: <b>${State.data.attemptsUsed}/${State.data.maxAttempts}</b></div>
+    `;
+    actionsEl.innerHTML = '';
+    if (result === 'win') {
+      const next = document.createElement('button');
+      next.className = 'btn'; next.textContent = 'Próxima palavra';
+      next.onclick = Game.newGame;
+      actionsEl.appendChild(next);
+    } else {
+      const retry = document.createElement('button');
+      retry.className = 'btn'; retry.textContent = 'Refazer este nível';
+      retry.onclick = Game.newGame;
+      actionsEl.appendChild(retry);
+      const restart = document.createElement('button');
+      restart.className = 'btn secondary'; restart.textContent = 'Começar do nível 1';
+      restart.onclick = Game.newGame;
+      actionsEl.appendChild(restart);
+    }
+    document.getElementById('overlay').classList.add('show');
+  },
+  _hideOverlay() { document.getElementById('overlay').classList.remove('show'); },
+};
+
+document.getElementById('infoToggle').addEventListener('click', () => {
+  document.getElementById('infoPanel').classList.toggle('show');
+});
+
+Game.newGame();
+</script>
+</body>
+</html>
